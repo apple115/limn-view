@@ -1170,6 +1170,7 @@ button.crumb:hover {
   position: sticky;
   left: 0;
   z-index: 2;
+  align-self: stretch;
   flex: 0 0 auto;
   width: 60px;
   padding-right: 16px;
@@ -2360,6 +2361,23 @@ button.crumb:hover {
   }
   .hide-narrow {
     display: none !important;
+  }
+  /* Narrow screens read code by wrapping instead of horizontal scrolling. */
+  .code-scroll {
+    overflow-x: hidden;
+  }
+  .code-view {
+    width: 100%;
+    min-width: 100%;
+  }
+  .code-row {
+    width: 100%;
+    padding-right: clamp(14px, 4vw, 28px);
+  }
+  .code-line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 }
 

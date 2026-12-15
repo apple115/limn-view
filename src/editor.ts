@@ -1,6 +1,6 @@
 import { basicSetup } from "codemirror";
 import { indentWithTab } from "@codemirror/commands";
-import { Prec, type Extension } from "@codemirror/state";
+import { Compartment, Prec, type Extension } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { css } from "@codemirror/lang-css";
 import { go } from "@codemirror/lang-go";
@@ -206,6 +206,14 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
     options.onDirtyChange?.(dirty);
   };
 
+  // Wrap on narrow screens (the same 980px breakpoint used by the layout),
+  // while keeping horizontal scrolling on desktop.
+  const narrowScreen = typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(max-width: 980px)")
+    : null;
+  const wrapCompartment = new Compartment();
+  const wrapExtensions = (): Extension => (narrowScreen?.matches ? EditorView.lineWrapping : []);
+
   const view = new EditorView({
     doc: options.doc,
     parent: options.parent,
@@ -213,6 +221,7 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
       vim({ status: true }),
       basicSetup,
       paperTheme,
+      wrapCompartment.of(wrapExtensions()),
       languageFor(options.path),
       Prec.highest(
         keymap.of([
@@ -253,6 +262,13 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
     }
   }
 
+  let destroyed = false;
+  const onScreenChange = () => {
+    if (destroyed) return;
+    view.dispatch({ effects: wrapCompartment.reconfigure(wrapExtensions()) });
+  };
+  narrowScreen?.addEventListener?.("change", onScreenChange);
+
   const handlers: ActiveHandlers = {
     save,
     quit: () => options.onExit?.(),
@@ -280,6 +296,8 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
     isDirty: () => dirty,
     getCursorLine: () => view.state.doc.lineAt(view.state.selection.main.head).number,
     destroy: () => {
+      destroyed = true;
+      narrowScreen?.removeEventListener?.("change", onScreenChange);
       if (activeHandlers === handlers) activeHandlers = null;
       view.destroy();
     },
