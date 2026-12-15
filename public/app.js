@@ -78,6 +78,36 @@ const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.user
 const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl+";
 const RECENT_KEY = "limn-view:recent:v1";
 const MAX_RECENT = 6;
+const NARROW_CODE_QUERY = window.matchMedia("(max-width: 980px)");
+
+// Virtualized read-only code view. Only the viewport plus overscan is in the
+// DOM; spacers preserve the scroll height. Row heights are measured as rows
+// enter the window so wrapped mobile lines stay aligned and scroll anchors hold.
+const codeView = {
+  file: null,
+  heights: null,
+  offsets: null,
+  cols: null,
+  totalHeight: 0,
+  widestCols: 0,
+  start: 0,
+  end: 0,
+  rendered: false,
+  frame: 0,
+  narrow: false,
+  baseHeight: 22,
+  paddingTop: 16,
+  paddingBottom: 48,
+  gutterWidth: 60,
+  rowPadRight: 40,
+  charWidth: 7.8,
+  codeWidth: 0,
+  viewHeight: 0,
+  lastClientWidth: 0,
+  lastClientHeight: 0,
+  canvas: null,
+  observer: null,
+};
 
 const STOP_WORDS = new Set([
   "function", "const", "return", "if", "else", "for", "while", "import", "export", "from", "class",
@@ -733,53 +763,414 @@ function resetEditButton(label = "编辑") {
   els.editBtn.querySelector("kbd").textContent = "E";
 }
 
-function renderCode(file) {
-  const fragment = document.createDocumentFragment();
-  const target = state.targetLine;
-  const range = state.range;
-  for (let i = 0; i < file.html.length; i++) {
-    const lineNo = i + 1;
-    const html = file.html[i] || "";
-    const row = document.createElement("div");
-    row.className = "code-row";
-    row.dataset.line = String(lineNo);
-    if (range && lineNo >= range[0] && lineNo <= range[1]) row.classList.add("is-line");
-    if (target === lineNo) row.classList.add("is-target");
-    if (state.query && html.includes('class="q-hit"')) row.classList.add("is-match");
-    const gutter = document.createElement("span");
-    gutter.className = "code-gutter";
-    gutter.textContent = String(lineNo);
-    gutter.setAttribute("aria-hidden", "true");
-    const code = document.createElement("span");
-    code.className = "code-line";
-    code.innerHTML = html;
-    row.append(gutter, code);
-    fragment.append(row);
+function plainTextColumns(html) {
+  if (!html) return 0;
+  let text = html.replace(/<[^>]*>/g, "");
+  if (text.indexOf("&") !== -1) {
+    text = text.replace(/&(?:#x[0-9a-f]+|#\d+|[a-z]+);/gi, "x");
   }
-  els.codeView.replaceChildren(fragment);
+  let columns = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code === 9) columns += 4;
+    else if (code >= 0x2e80) columns += 2;
+    else columns += 1;
+  }
+  return columns;
+}
+
+function measureCodeMetrics() {
+  const cv = codeView;
+  const viewStyle = getComputedStyle(els.codeView);
+  cv.narrow = NARROW_CODE_QUERY.matches;
+  cv.baseHeight =
+    parseFloat(viewStyle.lineHeight) ||
+    (parseFloat(viewStyle.fontSize) || 13) * 1.75;
+  cv.paddingTop = parseFloat(viewStyle.paddingTop) || 0;
+  cv.paddingBottom = parseFloat(viewStyle.paddingBottom) || 0;
+  const row = els.codeView.querySelector(".code-row");
+  const gutter = row ? row.querySelector(".code-gutter") : null;
+  const rowStyle = row ? getComputedStyle(row) : null;
+  cv.gutterWidth = gutter
+    ? gutter.getBoundingClientRect().width
+    : cv.narrow ? 46 : 60;
+  cv.rowPadRight = rowStyle
+    ? parseFloat(rowStyle.paddingRight) || 0
+    : cv.narrow ? 24 : 40;
+  if (!cv.canvas) cv.canvas = document.createElement("canvas");
+  const ctx = cv.canvas.getContext("2d");
+  if (ctx) {
+    ctx.font = `${viewStyle.fontWeight} ${viewStyle.fontSize} ${viewStyle.fontFamily}`;
+    const measured = ctx.measureText("0000000000").width / 10;
+    if (measured > 0) cv.charWidth = measured;
+  }
+}
+
+function recomputeCodeOffsets() {
+  const cv = codeView;
+  const n = cv.heights.length;
+  if (!cv.offsets || cv.offsets.length !== n + 1) cv.offsets = new Float64Array(n + 1);
+  let acc = 0;
+  for (let i = 0; i < n; i++) {
+    cv.offsets[i] = acc;
+    acc += cv.heights[i];
+  }
+  cv.offsets[n] = acc;
+  cv.totalHeight = acc;
+}
+
+function findCodeLineAtY(y) {
+  const cv = codeView;
+  const n = cv.heights.length;
+  if (n === 0) return 0;
+  if (y <= 0) return 0;
+  if (y >= cv.totalHeight) return n - 1;
+  let lo = 0;
+  let hi = n;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cv.offsets[mid] <= y) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+function estimateCodeHeights(options = {}) {
+  const cv = codeView;
+  if (!cv.cols || cv.cols.length === 0) return;
+  const n = cv.cols.length;
+  const keepCurrent = options.preserveCurrent !== false && cv.rendered;
+  const keepStart = keepCurrent ? cv.start : -1;
+  const keepEnd = keepCurrent ? cv.end : -1;
+  const base = cv.baseHeight;
+  if (!cv.narrow) {
+    for (let i = 0; i < n; i++) {
+      if (i >= keepStart && i < keepEnd) continue;
+      cv.heights[i] = base;
+    }
+    return;
+  }
+  const scrollerWidth = els.codeScroll.clientWidth || window.innerWidth || 390;
+  const available = Math.max(80, scrollerWidth - cv.gutterWidth - cv.rowPadRight);
+  const columnsPerLine = Math.max(8, Math.floor(available / cv.charWidth));
+  for (let i = 0; i < n; i++) {
+    if (i >= keepStart && i < keepEnd) continue;
+    const cols = cv.cols[i] || 0;
+    cv.heights[i] = base * Math.max(1, Math.ceil(cols / columnsPerLine));
+  }
+}
+
+function createCodeRow(file, index) {
+  const lineNo = index + 1;
+  const html = file.html[index] || "";
+  const row = document.createElement("div");
+  row.className = "code-row";
+  row.dataset.line = String(lineNo);
+  const range = state.range;
+  if (range && lineNo >= range[0] && lineNo <= range[1]) row.classList.add("is-line");
+  if (state.targetLine === lineNo) row.classList.add("is-target");
+  if (state.query && html.includes('class="q-hit"')) row.classList.add("is-match");
+  const gutter = document.createElement("span");
+  gutter.className = "code-gutter";
+  gutter.textContent = String(lineNo);
+  gutter.setAttribute("aria-hidden", "true");
+  const code = document.createElement("span");
+  code.className = "code-line";
+  code.innerHTML = html;
+  row.append(gutter, code);
+  return row;
+}
+
+function applyCodeSpacers() {
+  const cv = codeView;
+  const first = els.codeView.firstElementChild;
+  const last = els.codeView.lastElementChild;
+  if (first && first.classList.contains("code-spacer")) {
+    first.style.height = `${cv.offsets[cv.start] || 0}px`;
+  }
+  if (last && last.classList.contains("code-spacer")) {
+    last.style.height = `${Math.max(0, cv.totalHeight - (cv.offsets[cv.end] || 0))}px`;
+  }
+}
+
+function updateCodeMinWidth() {
+  const cv = codeView;
+  if (!cv.file) return;
+  if (cv.narrow) {
+    els.codeView.style.minWidth = "";
+    return;
+  }
+  const contentWidth = Math.ceil(cv.gutterWidth + cv.rowPadRight + cv.widestCols * cv.charWidth + 2);
+  const width = Math.max(els.codeScroll.clientWidth, contentWidth);
+  els.codeView.style.minWidth = `${width}px`;
+}
+
+function buildCodeRows(file, start, end) {
+  const fragment = document.createDocumentFragment();
+  const rows = [];
+  for (let i = start; i < end; i++) {
+    const row = createCodeRow(file, i);
+    fragment.append(row);
+    rows.push(row);
+  }
+  return { fragment, rows };
+}
+
+function finishCodeWindowMeasure(newRows, anchorLine, anchorDelta) {
+  const cv = codeView;
+  const sc = els.codeScroll;
+  let changed = false;
+  for (const row of newRows) {
+    const index = Number(row.dataset.line) - 1;
+    const height = row.getBoundingClientRect().height;
+    if (height > 0 && Math.abs(height - cv.heights[index]) > 0.05) {
+      cv.heights[index] = height;
+      changed = true;
+    }
+  }
+  const firstRow = els.codeView.querySelector(".code-row");
+  if (firstRow) {
+    const gutter = firstRow.querySelector(".code-gutter");
+    const lineEl = firstRow.querySelector(".code-line");
+    if (gutter) {
+      const gutterWidth = gutter.getBoundingClientRect().width;
+      if (gutterWidth > 0) cv.gutterWidth = gutterWidth;
+    }
+    const pad = parseFloat(getComputedStyle(firstRow).paddingRight);
+    if (Number.isFinite(pad)) cv.rowPadRight = pad;
+    if (lineEl) {
+      const lineWidth = lineEl.getBoundingClientRect().width;
+      if (lineWidth > 0) cv.codeWidth = lineWidth;
+    }
+  }
+  if (changed) recomputeCodeOffsets();
+  applyCodeSpacers();
+  updateCodeMinWidth();
+  if (anchorLine >= 0 && changed) {
+    const desired =
+      cv.paddingTop +
+      cv.offsets[anchorLine] +
+      Math.min(anchorDelta, cv.heights[anchorLine]);
+    if (Math.abs(sc.scrollTop - desired) > 0.5) {
+      sc.scrollTop = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, desired));
+    }
+  }
+}
+
+function renderCodeWindow(options = {}) {
+  const cv = codeView;
+  const file = cv.file;
+  if (!file || state.view !== "code") return false;
+  const sc = els.codeScroll;
+  const n = file.html.length;
+  if (n === 0) {
+    els.codeView.replaceChildren();
+    cv.start = 0;
+    cv.end = 0;
+    cv.rendered = false;
+    return false;
+  }
+  const viewHeight = sc.clientHeight || window.innerHeight || 800;
+  cv.viewHeight = viewHeight;
+  const topY = Math.max(0, sc.scrollTop - cv.paddingTop);
+  let anchorLine = -1;
+  let anchorDelta = 0;
+  if (cv.rendered && options.preserveAnchor !== false) {
+    anchorLine = findCodeLineAtY(Math.min(topY, Math.max(0, cv.totalHeight - 0.01)));
+    anchorDelta = Math.max(0, topY - cv.offsets[anchorLine]);
+  }
+  const overscan = cv.narrow
+    ? Math.max(800, Math.min(1600, viewHeight * 1.5))
+    : Math.max(500, Math.min(900, viewHeight));
+  const start = findCodeLineAtY(Math.max(0, topY - overscan));
+  const end = Math.min(n, findCodeLineAtY(Math.max(0, topY + viewHeight + overscan)) + 1);
+  const full =
+    Boolean(options.force) ||
+    !cv.rendered ||
+    cv.start >= cv.end ||
+    start >= cv.end ||
+    end <= cv.start;
+  if (!full && start === cv.start && end === cv.end) return false;
+
+  if (full) {
+    cv.start = start;
+    cv.end = end;
+    const fragment = document.createDocumentFragment();
+    const topSpacer = document.createElement("div");
+    topSpacer.className = "code-spacer";
+    topSpacer.setAttribute("aria-hidden", "true");
+    topSpacer.style.height = `${cv.offsets[start] || 0}px`;
+    fragment.append(topSpacer);
+    const { fragment: rowsFragment, rows } = buildCodeRows(file, start, end);
+    fragment.append(rowsFragment);
+    const bottomSpacer = document.createElement("div");
+    bottomSpacer.className = "code-spacer";
+    bottomSpacer.setAttribute("aria-hidden", "true");
+    bottomSpacer.style.height = `${Math.max(0, cv.totalHeight - (cv.offsets[end] || 0))}px`;
+    fragment.append(bottomSpacer);
+    els.codeView.replaceChildren(fragment);
+    cv.rendered = true;
+    finishCodeWindowMeasure(rows, anchorLine, anchorDelta);
+    return true;
+  }
+
+  const added = [];
+  if (start < cv.start) {
+    const block = buildCodeRows(file, start, cv.start);
+    const topSpacer = els.codeView.firstElementChild;
+    topSpacer.after(block.fragment);
+    added.push(...block.rows);
+  }
+  if (end > cv.end) {
+    const block = buildCodeRows(file, cv.end, end);
+    const bottomSpacer = els.codeView.lastElementChild;
+    bottomSpacer.before(block.fragment);
+    added.push(...block.rows);
+  }
+  if (start > cv.start || end < cv.end) {
+    const rows = els.codeView.querySelectorAll(".code-row");
+    for (const row of rows) {
+      const index = Number(row.dataset.line) - 1;
+      if (index < start || index >= end) row.remove();
+    }
+  }
+  cv.start = start;
+  cv.end = end;
+  finishCodeWindowMeasure(added, anchorLine, anchorDelta);
+  return true;
+}
+
+function maybeUpdateCodeWindow() {
+  const cv = codeView;
+  const sc = els.codeScroll;
+  if (!cv.file || !cv.rendered) {
+    renderCodeWindow();
+    return;
+  }
+  const topY = Math.max(0, sc.scrollTop - cv.paddingTop);
+  const viewHeight = cv.viewHeight || sc.clientHeight;
+  const renderedTop = cv.offsets[cv.start] || 0;
+  const renderedBottom = cv.offsets[cv.end] ?? cv.totalHeight;
+  const margin = Math.min(200, Math.max(80, viewHeight * 0.14));
+  if (topY >= renderedTop + margin && topY + viewHeight <= renderedBottom - margin) return;
+  renderCodeWindow();
+}
+
+function scheduleCodeWindow() {
+  const cv = codeView;
+  if (state.view !== "code" || !cv.file || cv.frame) return;
+  cv.frame = window.requestAnimationFrame(() => {
+    cv.frame = 0;
+    if (state.view !== "code" || !cv.file) return;
+    maybeUpdateCodeWindow();
+  });
+}
+
+function handleCodeViewportResize() {
+  const cv = codeView;
+  if (!cv.file || state.view !== "code" || !cv.rendered) return;
+  const sc = els.codeScroll;
+  const width = sc.clientWidth;
+  const height = sc.clientHeight;
+  if (!width || !height) return;
+  const widthChanged = Math.abs(width - cv.lastClientWidth) >= 0.5;
+  const heightChanged = Math.abs(height - cv.lastClientHeight) >= 0.5;
+  if (!widthChanged && !heightChanged) return;
+  cv.lastClientWidth = width;
+  cv.lastClientHeight = height;
+  cv.viewHeight = height;
+  if (!widthChanged) {
+    renderCodeWindow({ preserveAnchor: true });
+    return;
+  }
+  const topY = Math.max(0, sc.scrollTop - cv.paddingTop);
+  const anchorLine = findCodeLineAtY(Math.min(topY, Math.max(0, cv.totalHeight - 0.01)));
+  const anchorHeight = cv.heights[anchorLine] || 1;
+  const anchorFraction = Math.max(0, Math.min(1, (topY - cv.offsets[anchorLine]) / anchorHeight));
+  measureCodeMetrics();
+  estimateCodeHeights({ preserveCurrent: false });
+  recomputeCodeOffsets();
+  cv.rendered = false;
+  renderCodeWindow({ preserveAnchor: false, force: true });
+  const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+  const desired =
+    cv.paddingTop +
+    cv.offsets[anchorLine] +
+    anchorFraction * cv.heights[anchorLine];
+  sc.scrollTop = Math.max(0, Math.min(maxScroll, desired));
+  renderCodeWindow({ preserveAnchor: true, force: true });
+}
+
+function renderCode(file) {
+  const cv = codeView;
+  if (cv.frame) {
+    window.cancelAnimationFrame(cv.frame);
+    cv.frame = 0;
+  }
+  cv.file = file;
+  cv.rendered = false;
+  cv.start = 0;
+  cv.end = 0;
   els.codeScroll.scrollTop = 0;
   els.codeScroll.scrollLeft = 0;
-  if (state.focusLine !== null) scrollToLine(state.focusLine);
+  els.codeView.replaceChildren();
+  els.codeView.style.minWidth = "";
+  const n = file.html.length;
+  cv.cols = new Uint16Array(n);
+  let widest = 0;
+  for (let i = 0; i < n; i++) {
+    const cols = Math.min(65535, plainTextColumns(file.html[i] || ""));
+    cv.cols[i] = cols;
+    if (cols > widest) widest = cols;
+  }
+  cv.widestCols = widest;
+  measureCodeMetrics();
+  cv.heights = new Float32Array(n);
+  cv.heights.fill(cv.baseHeight);
+  cv.offsets = new Float64Array(n + 1);
+  recomputeCodeOffsets();
+  cv.lastClientWidth = els.codeScroll.clientWidth;
+  cv.lastClientHeight = els.codeScroll.clientHeight;
+  renderCodeWindow({ preserveAnchor: false, force: true });
+  if (cv.narrow && n > 0) {
+    estimateCodeHeights();
+    recomputeCodeOffsets();
+    applyCodeSpacers();
+  }
+  updateCodeMinWidth();
+  if (state.focusLine !== null) {
+    scrollToLine(state.focusLine);
+  } else {
+    els.codeScroll.scrollTop = 0;
+    cv.rendered = false;
+    renderCodeWindow({ preserveAnchor: false, force: true });
+  }
 }
 
 function scrollToLine(line) {
-  window.requestAnimationFrame(() => {
-    if (state.view !== "code") return;
-    const row = els.codeView.querySelector(`.code-row[data-line="${Number(line)}"]`);
-    if (!row) return;
-    const scrollerRect = els.codeScroll.getBoundingClientRect();
-    const rowRect = row.getBoundingClientRect();
-    const rowTopInContent = rowRect.top - scrollerRect.top + els.codeScroll.scrollTop;
-    const wanted = rowTopInContent - els.codeScroll.clientHeight / 2 + rowRect.height / 2;
-    els.codeScroll.scrollTop = Math.max(0, Math.min(els.codeScroll.scrollHeight - els.codeScroll.clientHeight, wanted));
-  });
+  const cv = codeView;
+  if (!cv.file || !cv.file.html.length) return;
+  const index = Math.max(0, Math.min(cv.file.html.length - 1, (Number(line) || 1) - 1));
+  const sc = els.codeScroll;
+  if (!sc.clientHeight) return;
+  for (let pass = 0; pass < 3; pass++) {
+    const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    const wanted =
+      cv.paddingTop +
+      cv.offsets[index] -
+      sc.clientHeight / 2 +
+      cv.heights[index] / 2;
+    sc.scrollTop = Math.max(0, Math.min(maxScroll, wanted));
+    if (pass === 0) cv.rendered = false;
+    renderCodeWindow({ preserveAnchor: pass > 0, force: true });
+  }
 }
 
 /** Read the read-only viewport so edit mode can open on the same lines. */
 function getEditorEntryPosition() {
   const fallbackLine = state.targetLine ?? state.range?.[0] ?? state.focusLine ?? 1;
   if (state.view !== "code" || !state.file) return { topLine: fallbackLine, cursorLine: fallbackLine };
-  const rows = els.codeView.children;
+  const rows = els.codeView.querySelectorAll(".code-row");
   if (rows.length === 0) return { topLine: fallbackLine, cursorLine: fallbackLine };
   const scrollerRect = els.codeScroll.getBoundingClientRect();
   const viewportTop = scrollerRect.top + 1;
@@ -2268,6 +2659,8 @@ async function exitEditor(promptIfDirty = true, options = {}) {
           if (state.view !== "code") return;
           els.codeScroll.scrollTop = returnScrollTop;
           els.codeScroll.scrollLeft = returnScrollLeft;
+          codeView.rendered = false;
+          renderCodeWindow({ preserveAnchor: false, force: true });
         });
       } else if (state.focusLine !== null) {
         scrollToLine(state.focusLine);
@@ -2308,6 +2701,12 @@ function bindEvents() {
     if (state.sidebarOpen && window.innerWidth > 980) closeMobileSidebar();
     hidePopover();
   });
+
+  els.codeScroll.addEventListener("scroll", scheduleCodeWindow, { passive: true });
+  if (typeof ResizeObserver !== "undefined" && !codeView.observer) {
+    codeView.observer = new ResizeObserver(() => handleCodeViewportResize());
+    codeView.observer.observe(els.codeScroll);
+  }
 
   els.brandLink.addEventListener("click", async (event) => {
     event.preventDefault();

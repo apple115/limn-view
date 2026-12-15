@@ -1138,6 +1138,7 @@ button.crumb:hover {
   outline: none;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
+  overflow-anchor: none;
 }
 
 .code-view {
@@ -1152,6 +1153,13 @@ button.crumb:hover {
   font-variant-ligatures: none;
   line-height: var(--code-leading);
   tab-size: 4;
+}
+
+.code-spacer {
+  flex: none;
+  width: 1px;
+  height: 0;
+  pointer-events: none;
 }
 
 .code-row {
@@ -2373,6 +2381,9 @@ button.crumb:hover {
   .code-row {
     width: 100%;
     padding-right: clamp(14px, 4vw, 28px);
+  }
+  .code-gutter {
+    position: static;
   }
   .code-line {
     white-space: pre-wrap;
