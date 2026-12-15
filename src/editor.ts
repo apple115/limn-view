@@ -18,6 +18,10 @@ export interface MountEditorOptions {
   parent: HTMLElement;
   doc: string;
   path: string;
+  /** 1-based line for the cursor when editing starts. */
+  initialLine?: number;
+  /** 1-based line to align with the top of the editor viewport. */
+  initialTopLine?: number;
   /** Return true when the save succeeded; false keeps the dirty state. */
   onSave: (text: string) => Promise<boolean>;
   onDirtyChange?: (dirty: boolean) => void;
@@ -29,6 +33,8 @@ export interface MountedEditor {
   view: EditorView;
   save: () => Promise<boolean>;
   isDirty: () => boolean;
+  /** 1-based line containing the primary cursor. */
+  getCursorLine: () => number;
   destroy: () => void;
 }
 
@@ -253,15 +259,26 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
   };
   activeHandlers = handlers;
 
-  // Focus at the top-left of the document in normal mode.
-  view.focus();
+  const lineCount = view.state.doc.lines;
+  const clampLine = (value: number | undefined, fallback: number): number => {
+    const n = Number.isFinite(value) ? Math.round(value as number) : fallback;
+    return Math.min(lineCount, Math.max(1, n));
+  };
+  const initialLine = clampLine(options.initialLine, 1);
+  const initialTopLine = clampLine(options.initialTopLine, initialLine);
   const cm = getCM(view);
-  if (cm) cm.setCursor(0, 0);
+  if (cm) cm.setCursor(initialLine - 1, 0);
+  view.dispatch({
+    selection: { anchor: view.state.doc.line(initialLine).from },
+    effects: EditorView.scrollIntoView(view.state.doc.line(initialTopLine).from, { y: "start" }),
+  });
+  view.focus();
 
   return {
     view,
     save,
     isDirty: () => dirty,
+    getCursorLine: () => view.state.doc.lineAt(view.state.selection.main.head).number,
     destroy: () => {
       if (activeHandlers === handlers) activeHandlers = null;
       view.destroy();

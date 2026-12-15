@@ -150,6 +150,8 @@ const state = {
     mtimeMs: 0,
     repo: "",
     path: "",
+    returnScrollTop: 0,
+    returnScrollLeft: 0,
   },
   popover: {
     token: null,
@@ -771,6 +773,36 @@ function scrollToLine(line) {
     const wanted = rowTopInContent - els.codeScroll.clientHeight / 2 + rowRect.height / 2;
     els.codeScroll.scrollTop = Math.max(0, Math.min(els.codeScroll.scrollHeight - els.codeScroll.clientHeight, wanted));
   });
+}
+
+/** Read the read-only viewport so edit mode can open on the same lines. */
+function getEditorEntryPosition() {
+  const fallbackLine = state.targetLine ?? state.range?.[0] ?? state.focusLine ?? 1;
+  if (state.view !== "code" || !state.file) return { topLine: fallbackLine, cursorLine: fallbackLine };
+  const rows = els.codeView.children;
+  if (rows.length === 0) return { topLine: fallbackLine, cursorLine: fallbackLine };
+  const scrollerRect = els.codeScroll.getBoundingClientRect();
+  const viewportTop = scrollerRect.top + 1;
+  let topLine = Number(rows[0].dataset.line) || 1;
+  for (const row of rows) {
+    const rect = row.getBoundingClientRect();
+    if (rect.bottom > viewportTop) {
+      topLine = Number(row.dataset.line) || topLine;
+      break;
+    }
+  }
+  // Keep the URL target as the cursor when it is still on screen; otherwise
+  // put the cursor on the first visible line so editing never scrolls away.
+  let cursorLine = topLine;
+  const focusLine = state.targetLine ?? state.range?.[0] ?? state.focusLine;
+  if (focusLine) {
+    const focusRow = els.codeView.querySelector(`.code-row[data-line="${Number(focusLine)}"]`);
+    if (focusRow) {
+      const rect = focusRow.getBoundingClientRect();
+      if (rect.bottom > scrollerRect.top && rect.top < scrollerRect.bottom) cursorLine = Number(focusLine);
+    }
+  }
+  return { topLine, cursorLine };
 }
 
 async function openFile(options) {
@@ -2091,6 +2123,9 @@ async function enterEditor() {
   const repoAtStart = state.repo;
   const pathAtStart = state.path;
   const seq = state.openSeq;
+  const entryPosition = getEditorEntryPosition();
+  const returnScrollTop = els.codeScroll.scrollTop;
+  const returnScrollLeft = els.codeScroll.scrollLeft;
   state.editor.loading = true;
   resetEditButton("加载中…");
   try {
@@ -2107,6 +2142,8 @@ async function enterEditor() {
     state.editor.mtimeMs = raw.mtimeMs;
     state.editor.repo = repoAtStart;
     state.editor.path = pathAtStart;
+    state.editor.returnScrollTop = returnScrollTop;
+    state.editor.returnScrollLeft = returnScrollLeft;
     els.editorHost.replaceChildren();
     els.editorDirty.hidden = true;
     els.editorSaveBtn.disabled = false;
@@ -2121,6 +2158,8 @@ async function enterEditor() {
       parent: els.editorHost,
       doc: raw.content,
       path: pathAtStart,
+      initialLine: entryPosition.cursorLine,
+      initialTopLine: entryPosition.topLine,
       onSave: (text) => saveEditorText(text),
       onDirtyChange: (dirty) => {
         state.editor.dirty = dirty;
@@ -2166,7 +2205,7 @@ async function saveEditorText(text) {
     });
     state.editor.mtimeMs = data.mtimeMs;
     toast("已保存，只读视图与 git diff 已刷新", "good");
-    const keepLine = state.targetLine;
+    const keepLine = state.editor.mounted?.getCursorLine?.() ?? state.targetLine ?? state.range?.[0] ?? null;
     const keepRange = state.range;
     const keepQ = state.query;
     await exitEditor(false, { keepView: true });
@@ -2207,6 +2246,8 @@ async function exitEditor(promptIfDirty = true, options = {}) {
     if (!ok) return false;
   }
   const mounted = state.editor.mounted;
+  const returnScrollTop = state.editor.returnScrollTop;
+  const returnScrollLeft = state.editor.returnScrollLeft;
   state.editor.mounted = null;
   state.editor.active = false;
   state.editor.dirty = false;
@@ -2221,7 +2262,16 @@ async function exitEditor(promptIfDirty = true, options = {}) {
     setView(state.file ? "code" : "welcome");
     if (state.file) {
       updateStatus();
-      if (state.focusLine !== null) scrollToLine(state.focusLine);
+      if (options.restoreScroll !== false) {
+        // Cancelling edit should put the reader back exactly where they were.
+        window.requestAnimationFrame(() => {
+          if (state.view !== "code") return;
+          els.codeScroll.scrollTop = returnScrollTop;
+          els.codeScroll.scrollLeft = returnScrollLeft;
+        });
+      } else if (state.focusLine !== null) {
+        scrollToLine(state.focusLine);
+      }
     } else {
       updateStatus();
     }
