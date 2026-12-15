@@ -3,3 +3,5 @@ repos.json
 .DS_Store
 *.log
 .verify/
+
+*.tgz

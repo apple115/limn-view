@@ -21,6 +21,29 @@
 
 ## 快速开始
 
+### 方式 0：npx 快速运行
+
+发布到 npm 后（或使用本地打包的 tarball）：
+
+```bash
+# 从 npm 运行（固定版本可省去 latest 查询；首次会下载依赖与内置 Bun）
+npx --yes limn-view@1.0.0 --workspace ~/Develop
+
+# 还未发布时，本地打包直接试（注意 --package= 后跟 tarball，再写命令名）
+npm pack
+npx --yes --package=./limn-view-1.0.0.tgz limn-view --workspace ~/Develop
+```
+
+- 仅需 Node.js 18+ 来启动 `bin/limn-view.js`；真正运行服务的是 Bun。
+- `bun` 是可选依赖（`optionalDependencies`）。启动器按以下顺序寻找 Bun：`BUN_BIN` → 包内自带的 `node_modules/bun/bin/bun.exe` → `PATH` → `~/.bun/bin/bun` / Homebrew 等常见位置。
+- 首次 `npx` 会下载包和 Bun 二进制（约 85 MB 解压后大小，取决于平台与网络）；之后走 npm 缓存，启动很快。若机器已装 Bun，也可用 `npm install -g limn-view --omit=optional` 避免下载内置 Bun。
+- 如果本机 npm 配了 `min-release-age`（例如 7 天），而某个依赖版本刚发布不足这个天数，`npx` 可能报 `ETARGET`。可等几天，或临时用 `npm_config_min_release_age=0 npx --yes limn-view@1.0.0 --workspace ~/Develop`；这不影响 `npm publish` 本身。
+- 如果 npm 安装时禁用了生命周期脚本，包内 Bun 可能只是占位文件，启动器会跳过它并使用系统 Bun；两者都没有时会给出安装提示（`curl -fsSL https://bun.sh/install | bash` 或 `BUN_BIN=/path/to/bun`）。
+- `fd`、`rg`、`git` 仍需在运行机器的 `PATH` 中。
+- 与直接执行一样，远程访问仍需配置 `tailscale serve`。
+
+### 方式 1：源码运行
+
 要求本机可用：`bun`、`fd`、`rg`、`git`（用于 git 面板）。
 
 ```bash
@@ -172,12 +195,23 @@ Vim 编辑器常用：`i` 插入、`Esc` 回普通模式、`:w` 保存并回到�
 - 响应带 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` 等头。
 - 不带鉴权；能在 tailnet 访问该端口的设备都能读取和保存已配置仓库中的文本文件。需要更细粒度隔离时，可考虑配合 Tailscale ACL 或前置反向代理。
 
-## 开发与验证
+## 开发、验证与 npm 发布
 
 ```bash
-bun test              # 37 个测试：配置、路径隔离、highlight、fd/rg 搜索排序、git、HTTP API、editor bundle
+bun test              # 39 个测试：配置、路径隔离、highlight、fd/rg 搜索排序、git、HTTP API、editor bundle、npm 启动器
 bunx tsc --noEmit     # TypeScript 类型检查
+npm pack --dry-run    # 检查发布内容（只包含 bin / server.ts / src / public / README / LICENSE / repos.example.json）
 ```
+
+发布到 npm（`package.json` 的 `publishConfig.registry` 已指向 npmjs，不受本机 `npmmirror` 默认源影响；但登录仍需针对 npmjs）：
+
+```bash
+npm login --registry=https://registry.npmjs.org
+npm publish            # 会使用 publishConfig.registry=https://registry.npmjs.org、access=public
+npx --yes limn-view@1.0.0 --workspace ~/Develop
+```
+
+npm 登录/token 放在用户自己的环境里；不要把 token 写进仓库。当前包名 `limn-view` 在 npmjs 上未被占用，GitHub 仓库为公开仓库。
 
 测试用真实 `fd` / `rg` / `git` 与临时仓库运行；HTTP 测试直接调用 `createApp().fetch`，不需要监听端口。
 
@@ -185,6 +219,7 @@ bunx tsc --noEmit     # TypeScript 类型检查
 
 ```text
 server.ts               单服务入口 + 路由 + 静态资源 + 缓存
+bin/limn-view.js        npx 的薄 Node 启动器（找 Bun、转发参数与信号、保持 cwd）
 src/config.ts           CLI 参数、工作区扫描、仓库映射
 src/paths.ts            RepoStore 与路径/符号链接隔离
 src/highlight.ts        limn-hl 分词、安全 HTML、q 标记

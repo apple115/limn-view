@@ -1,14 +1,51 @@
 {
   "name": "limn-view",
   "version": "1.0.0",
-  "private": true,
   "description": "Fast multi-repo code viewer with limn-hl, fd, rg, git and an on-demand Vim editor",
+  "license": "MIT",
   "type": "module",
+  "bin": {
+    "limn-view": "./bin/limn-view.js"
+  },
+  "files": [
+    "bin",
+    "server.ts",
+    "src",
+    "public",
+    "README.md",
+    "repos.example.json",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/apple115/limn-view.git"
+  },
+  "homepage": "https://github.com/apple115/limn-view#readme",
+  "bugs": {
+    "url": "https://github.com/apple115/limn-view/issues"
+  },
+  "keywords": [
+    "code-viewer",
+    "syntax-highlighting",
+    "limn-hl",
+    "multi-repo",
+    "bun",
+    "vim",
+    "codemirror"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
   "scripts": {
     "start": "bun run server.ts",
     "dev": "bun --watch server.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "pack:check": "npm pack --dry-run"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -27,6 +64,9 @@
     "@replit/codemirror-vim": "6.3.0",
     "codemirror": "6.0.2",
     "limn-hl": "0.9.0"
+  },
+  "optionalDependencies": {
+    "bun": "^1.4.5"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
