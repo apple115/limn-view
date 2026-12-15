@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f0e6">
+  <title>limn / view</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/limn.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="sidebar-toggle" type="button" aria-label="打开文件树">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      </button>
+
+      <a class="brand" href="/" id="brand-link" aria-label="limn view 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 7.5 3 12l3 4.5M18 7.5 21 12l-3 4.5M14 5.5l-4 13"/></svg>
+        </span>
+        <span class="brand-word">limn<span class="brand-slash">/</span><span class="brand-tail">view</span></span>
+      </a>
+
+      <div class="repo-switch">
+        <label class="sr-only" for="repo-select">当前仓库</label>
+        <span class="repo-dot" id="repo-dot" aria-hidden="true"></span>
+        <select id="repo-select" aria-label="切换仓库"></select>
+        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </div>
+
+      <button class="jump-btn" id="jump-btn" type="button" title="快速打开文件 (⌘P / Ctrl+P)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+        <span class="jump-label">跳转到文件…</span>
+        <kbd id="jump-kbd">⌘P</kbd>
+      </button>
+
+      <div class="topbar-spacer"></div>
+
+      <button class="top-btn" id="inspector-toggle" type="button" title="打开检视面板" aria-expanded="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3v10M10.5 3v10M3 5.5h10M3 10.5h10"/></svg>
+        <span>检视</span>
+      </button>
+      <button class="top-btn" id="copy-link-btn" type="button" title="复制当前直达链接">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.7 9.3a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-1 1"/><path d="M9.3 6.7a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l1-1"/></svg>
+        <span class="btn-wide">复制链接</span>
+      </button>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="仓库文件">
+        <div class="sidebar-head">
+          <div class="sidebar-title-wrap">
+            <p class="eyebrow">Explorer</p>
+            <h2 id="sidebar-repo-name">仓库</h2>
+          </div>
+          <button class="icon-btn" id="refresh-tree-btn" type="button" title="重新加载文件树" aria-label="重新加载文件树">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.8v2.8h-2.8"/></svg>
+          </button>
+          <button class="icon-btn mobile-only" id="sidebar-close" type="button" aria-label="关闭文件树">×</button>
+        </div>
+
+        <div class="tree-filter">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+          <input id="tree-filter" type="search" placeholder="用 fd 过滤路径…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="过滤仓库路径">
+          <kbd>/</kbd>
+        </div>
+        <div class="tree-meta" id="tree-meta">正在读取…</div>
+        <nav class="tree" id="tree" aria-label="文件树"></nav>
+        <div class="sidebar-foot">
+          <span><i class="legend-dot"></i>fd 找文件</span>
+          <span><i class="legend-dot"></i>rg 找符号</span>
+        </div>
+      </aside>
+
+      <main class="main" id="main">
+        <div class="file-toolbar" id="file-toolbar" hidden>
+          <div class="file-ident">
+            <nav class="breadcrumbs" id="breadcrumbs" aria-label="当前文件路径"></nav>
+            <div class="file-meta" id="file-meta"></div>
+          </div>
+          <div class="file-actions">
+            <button class="ghost-btn hide-narrow" id="copy-path-btn" type="button" title="复制文件路径">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2"/></svg>
+              <span>复制路径</span>
+            </button>
+            <button class="edit-btn" id="edit-btn" type="button" title="按需加载 Vim 编辑器">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.8 2.7 2.5 2.5M3 13l.8-3.2 7-7a1.2 1.2 0 0 1 1.7 0l1.7 1.7a1.2 1.2 0 0 1 0 1.7l-7 7L4 14z"/></svg>
+              <span>编辑</span>
+              <kbd>E</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="content" id="content">
+          <section class="welcome" id="welcome" hidden>
+            <div class="welcome-inner">
+              <div class="welcome-stamp" aria-hidden="true">
+                <span>LIMN</span>
+                <strong>VIEW</strong>
+              </div>
+              <p class="eyebrow">Reading room · 多仓库代码阅览</p>
+              <h1>打开一行，<br>看清它的来处。</h1>
+              <p class="welcome-lead">为 Artideck 文档里的代码链接准备的极速只读视图。定位到行，标出关键词，需要时再拉起 Vim 改几笔。</p>
+
+              <div class="welcome-actions">
+                <button class="primary-btn" id="welcome-open-btn" type="button">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+                  跳转到文件
+                  <kbd>⌘P</kbd>
+                </button>
+                <button class="secondary-btn" id="welcome-git-btn" type="button">查看当前仓库 Diff</button>
+              </div>
+
+              <div class="protocol-card" aria-label="直达链接参数协议">
+                <div class="protocol-head">
+                  <span class="eyebrow">链接协议</span>
+                  <span class="protocol-note">Artideck / Agent 可直接拼接</span>
+                </div>
+                <code class="protocol-code"><span class="tok-p">?</span>repo<span class="tok-p">=</span><span class="tok-s" id="protocol-repo">repo</span><span class="tok-p">&amp;</span>path<span class="tok-p">=</span><span class="tok-s">src/server.ts</span><span class="tok-p">&amp;</span>lines<span class="tok-p">=</span><span class="tok-n">40-55</span><span class="tok-p">&amp;</span>q<span class="tok-p">=</span><span class="tok-s">highlightSource</span></code>
+                <div class="protocol-legend">
+                  <span><b>repo</b> 仓库名</span>
+                  <span><b>path</b> 根目录相对路径</span>
+                  <span><b>line / lines</b> 单行或区间</span>
+                  <span><b>q</b> 高亮关键词</span>
+                </div>
+              </div>
+
+              <div class="recent-block" id="recent-block" hidden>
+                <p class="eyebrow">最近查看</p>
+                <div class="recent-list" id="recent-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="viewer-loading" id="viewer-loading" hidden aria-live="polite">
+            <div class="loading-bar"><span></span></div>
+            <p id="loading-label">正在用 limn-hl 渲染…</p>
+          </div>
+
+          <section class="error-state" id="error-state" hidden>
+            <div class="error-card">
+              <span class="error-code" id="error-code">ERROR</span>
+              <h2 id="error-title">这个位置打不开</h2>
+              <p id="error-message"></p>
+              <div class="error-actions">
+                <button class="primary-btn" id="error-retry-btn" type="button">重试</button>
+                <button class="secondary-btn" id="error-home-btn" type="button">返回文件树</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="editor-state" id="editor-state" hidden aria-label="编辑文件">
+            <div class="editor-bar">
+              <div class="editor-status">
+                <span class="vim-badge">VIM</span>
+                <span id="editor-hint">按 <kbd>i</kbd> 进入插入模式 · <kbd>Esc</kbd> 回到普通模式 · <kbd>:w</kbd> 保存</span>
+                <span class="dirty-dot" id="editor-dirty" hidden>未保存</span>
+              </div>
+              <div class="editor-actions">
+                <button class="ghost-btn" id="editor-cancel-btn" type="button">取消</button>
+                <button class="primary-btn compact" id="editor-save-btn" type="button">保存 <kbd>⌘S</kbd></button>
+              </div>
+            </div>
+            <div class="editor-host" id="editor-host"></div>
+          </section>
+
+          <div class="code-scroll" id="code-scroll" hidden tabindex="0" aria-label="代码内容">
+            <div class="code-view limn" id="code-view"></div>
+          </div>
+        </div>
+
+        <footer class="statusbar" id="statusbar">
+          <div class="status-left">
+            <span class="status-chip" id="status-lang">—</span>
+            <span id="status-primary">选择一个文件开始阅读</span>
+          </div>
+          <div class="status-right">
+            <span class="hide-narrow" id="status-hints">⌘P 跳转 · 点击词查定义/引用</span>
+            <span class="status-sep hide-narrow"></span>
+            <span id="status-repo">—</span>
+          </div>
+        </footer>
+      </main>
+
+      <aside class="inspector" id="inspector" hidden aria-label="检视面板">
+        <div class="inspector-head">
+          <div class="inspector-tabs" role="tablist" aria-label="检视面板">
+            <button class="inspector-tab" data-tab="search" role="tab" type="button">搜索</button>
+            <button class="inspector-tab" data-tab="diff" role="tab" type="button">Diff</button>
+            <button class="inspector-tab" data-tab="log" role="tab" type="button">Log</button>
+            <button class="inspector-tab" data-tab="blame" role="tab" type="button">Blame</button>
+          </div>
+          <button class="icon-btn" id="inspector-close-btn" type="button" aria-label="关闭检视面板">×</button>
+        </div>
+        <div class="inspector-sub" id="inspector-sub"></div>
+        <div class="inspector-body" id="inspector-body"></div>
+      </aside>
+    </div>
+
+    <div class="mobile-scrim" id="mobile-scrim" hidden></div>
+
+    <div class="symbol-popover" id="symbol-popover" hidden role="dialog" aria-label="符号操作">
+      <div class="symbol-head">
+        <span class="symbol-kicker">当前符号</span>
+        <code id="symbol-name"></code>
+      </div>
+      <div class="symbol-actions">
+        <button id="symbol-defs-btn" type="button" title="查定义 (⌘↩)"><span class="sym-key">D</span>查定义</button>
+        <button id="symbol-refs-btn" type="button" title="查引用 (⇧⌘↩)"><span class="sym-key">R</span>查引用</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="palette-backdrop" hidden>
+      <section class="palette" role="dialog" aria-modal="true" aria-label="快速打开文件">
+        <div class="palette-input-wrap">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+          <input id="palette-input" type="text" placeholder="输入路径或文件名…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索文件名">
+          <kbd>ESC</kbd>
+        </div>
+        <div class="palette-label" id="palette-label">用 fd 搜索当前仓库</div>
+        <div class="palette-results" id="palette-results" role="listbox"></div>
+        <div class="palette-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+          <span><kbd>↵</kbd> 打开</span>
+          <span id="palette-repo-label">—</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
