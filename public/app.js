@@ -18,7 +18,7 @@ const els = {
   treeFilter: $("tree-filter"),
   treeMeta: $("tree-meta"),
   tree: $("tree"),
-  mobileScrim: $("mobile-scrim"),
+  sidebarScrim: $("sidebar-scrim"),
   brandLink: $("brand-link"),
   repoSelect: $("repo-select"),
   repoDot: $("repo-dot"),
@@ -587,6 +587,7 @@ function renderWelcome() {
 }
 
 function showWelcome() {
+  closeSidebar();
   hidePopover();
   state.view = "welcome";
   setView("welcome");
@@ -1248,7 +1249,7 @@ async function openFile(options) {
   state.query = cleanQ;
   state.file = null;
   hidePopover();
-  closeMobileSidebar();
+  closeSidebar();
 
   state.view = "loading";
   setView("loading");
@@ -1416,16 +1417,17 @@ function hidePopover() {
 
 /* ------------------------------ tree explorer ------------------------------ */
 
-function closeMobileSidebar() {
-  state.sidebarOpen = false;
-  document.body.classList.remove("sidebar-open");
-  els.mobileScrim.hidden = true;
-}
-
 function setSidebarOpen(open) {
   state.sidebarOpen = Boolean(open);
   document.body.classList.toggle("sidebar-open", state.sidebarOpen);
-  els.mobileScrim.hidden = !(state.sidebarOpen && window.innerWidth <= 980);
+  els.sidebarScrim.hidden = !state.sidebarOpen;
+  els.sidebarToggle.setAttribute("aria-expanded", String(state.sidebarOpen));
+  els.sidebarToggle.setAttribute("aria-label", state.sidebarOpen ? "关闭文件树" : "打开文件树");
+  els.sidebarToggle.title = state.sidebarOpen ? "关闭文件树 (/)" : "文件树 (/)";
+}
+
+function closeSidebar() {
+  setSidebarOpen(false);
 }
 
 function resetSearch() {
@@ -1505,7 +1507,7 @@ async function toggleDir(dirPath) {
 
 async function openTreeAt(dirPath) {
   if (!state.repo) return;
-  if (window.innerWidth <= 980) setSidebarOpen(true);
+  setSidebarOpen(true);
   if (!dirPath) {
     if (!state.tree.cache.has("")) await loadTreeRoot(false);
     return;
@@ -1541,7 +1543,16 @@ async function revealInTree(filePath) {
     if (generation !== state.tree.generation) return;
     changed = true;
   }
-  if (changed) renderTree();
+  if (changed) {
+    renderTree();
+  } else {
+    for (const item of els.tree.querySelectorAll(".tree-item")) {
+      const active = item.dataset.type === "file" && item.dataset.path === filePath;
+      item.classList.toggle("active", active);
+      if (active) item.setAttribute("aria-current", "location");
+      else item.removeAttribute("aria-current");
+    }
+  }
   window.requestAnimationFrame(() => {
     const active = els.tree.querySelector(".tree-item.active");
     if (active) active.scrollIntoView({ block: "nearest" });
@@ -1684,7 +1695,7 @@ function renderTree() {
       const button = makeTreeItem(entry, 0, { fromFilter: true, query: els.treeFilter.value.trim() });
       button.addEventListener("click", () => {
         if (generation !== tree.generation) return;
-        closeMobileSidebar();
+        closeSidebar();
         openFile({ path: file, line: null, lines: null, q: "", push: true, source: "tree-filter" });
       });
       els.tree.append(button);
@@ -1874,7 +1885,7 @@ function openPalette() {
     toast("请先保存或退出编辑模式，再跳转到其他文件");
     return;
   }
-  closeMobileSidebar();
+  closeSidebar();
   hidePopover();
   const p = state.palette;
   p.open = true;
@@ -2449,7 +2460,7 @@ function openInspector(tab = "search") {
     toast("请先选择一个仓库", "error");
     return;
   }
-  closeMobileSidebar();
+  closeSidebar();
   state.inspectorOpen = true;
   els.inspector.hidden = false;
   els.inspectorToggle.setAttribute("aria-expanded", "true");
@@ -2698,7 +2709,6 @@ function bindEvents() {
   });
 
   window.addEventListener("resize", () => {
-    if (state.sidebarOpen && window.innerWidth > 980) closeMobileSidebar();
     hidePopover();
   });
 
@@ -2774,9 +2784,9 @@ function bindEvents() {
     syncUrl("replace");
   });
 
-  els.sidebarToggle.addEventListener("click", () => setSidebarOpen(true));
-  els.sidebarClose.addEventListener("click", closeMobileSidebar);
-  els.mobileScrim.addEventListener("click", closeMobileSidebar);
+  els.sidebarToggle.addEventListener("click", () => setSidebarOpen(!state.sidebarOpen));
+  els.sidebarClose.addEventListener("click", closeSidebar);
+  els.sidebarScrim.addEventListener("click", closeSidebar);
 
   els.refreshTreeBtn.addEventListener("click", async () => {
     if (!state.repo) return;
@@ -2922,7 +2932,7 @@ function bindEvents() {
         return;
       }
       if (state.sidebarOpen) {
-        closeMobileSidebar();
+        closeSidebar();
         return;
       }
       return;

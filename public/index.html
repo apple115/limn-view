@@ -13,8 +13,9 @@
 <body>
   <div class="app" id="app">
     <header class="topbar">
-      <button class="icon-btn mobile-only" id="sidebar-toggle" type="button" aria-label="打开文件树">
+      <button class="top-btn sidebar-toggle" id="sidebar-toggle" type="button" title="文件树 (/)" aria-label="打开文件树" aria-controls="sidebar" aria-expanded="false">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+        <span>文件</span>
       </button>
 
       <a class="brand" href="/" id="brand-link" aria-label="limn view 首页">
@@ -59,7 +60,7 @@
           <button class="icon-btn" id="refresh-tree-btn" type="button" title="重新加载文件树" aria-label="重新加载文件树">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.8v2.8h-2.8"/></svg>
           </button>
-          <button class="icon-btn mobile-only" id="sidebar-close" type="button" aria-label="关闭文件树">×</button>
+          <button class="icon-btn" id="sidebar-close" type="button" title="关闭文件树" aria-label="关闭文件树">×</button>
         </div>
 
         <div class="tree-filter">
@@ -200,7 +201,7 @@
       </aside>
     </div>
 
-    <div class="mobile-scrim" id="mobile-scrim" hidden></div>
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
 
     <div class="symbol-popover" id="symbol-popover" hidden role="dialog" aria-label="符号操作">
       <div class="symbol-head">
