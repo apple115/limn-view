@@ -29,6 +29,7 @@
   --code-leading: 1.75;
   --topbar-h: 52px;
   --statusbar-h: 27px;
+  --sidebar-w: 292px;
   --inspector-w: 404px;
   --shadow-pop: 0 18px 44px rgba(35, 36, 31, 0.18), 0 2px 8px rgba(35, 36, 31, 0.08);
   --shadow-soft: 0 4px 14px rgba(35, 36, 31, 0.08);
@@ -374,42 +375,43 @@ kbd {
 }
 
 /* ---------- Workspace layout ---------- */
+/* Direct links open with the docked explorer collapsed, so the reading view
+   gets the full width. Opening it adds a real grid column on desktop. */
 .workspace {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 0 minmax(0, 1fr) auto;
   position: relative;
 }
 
+.main {
+  grid-column: 2;
+}
+
+.inspector {
+  grid-column: 3;
+}
+
+body.sidebar-open .workspace {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) auto;
+}
+
 /* ---------- Sidebar ---------- */
-/* The explorer is an on-demand drawer at every width so direct file links open
-   straight into a full-width reading view. */
 .sidebar {
-  display: flex;
+  display: none;
   flex-direction: column;
+  grid-column: 1;
   min-width: 0;
   min-height: 0;
-  position: fixed;
-  top: var(--topbar-h);
-  left: 0;
-  bottom: 0;
-  width: min(330px, 88vw);
-  z-index: 70;
   background: var(--paper);
   border-right: 1px solid var(--line);
-  box-shadow: 12px 0 32px rgba(35, 36, 31, 0.16);
-  transform: translateX(-103%);
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform 0.22s var(--ease), visibility 0s linear 0.22s;
+  position: relative;
+  z-index: 20;
 }
 
 body.sidebar-open .sidebar {
-  transform: translateX(0);
-  visibility: visible;
-  pointer-events: auto;
-  transition: transform 0.22s var(--ease), visibility 0s;
+  display: flex;
 }
 
 .sidebar-head {
@@ -2288,7 +2290,13 @@ button.crumb:hover {
   position: fixed;
   inset: var(--topbar-h) 0 0;
   z-index: 68;
-  background: rgba(31, 30, 25, 0.32);
+  background: rgba(31, 30, 25, 0.38);
+}
+
+@media (min-width: 981px) {
+  .sidebar-scrim {
+    display: none !important;
+  }
 }
 
 /* ---------- Scrollbars ---------- */
@@ -2322,6 +2330,7 @@ button.crumb:hover {
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
   :root {
+    --sidebar-w: 260px;
     --inspector-w: 372px;
   }
   .brand-tail,
@@ -2334,8 +2343,35 @@ button.crumb:hover {
 }
 
 @media (max-width: 980px) {
-  .workspace {
+  .workspace,
+  body.sidebar-open .workspace {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar,
+  .main,
+  .inspector {
+    grid-column: auto;
+  }
+  .sidebar {
+    display: flex;
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: min(330px, 88vw);
+    z-index: 70;
+    transform: translateX(-103%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.22s var(--ease), visibility 0s linear 0.22s;
+    box-shadow: 12px 0 32px rgba(35, 36, 31, 0.16);
+  }
+  body.sidebar-open .sidebar {
+    display: flex;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 0.22s var(--ease), visibility 0s;
   }
   .inspector {
     position: fixed;

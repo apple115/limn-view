@@ -587,7 +587,7 @@ function renderWelcome() {
 }
 
 function showWelcome() {
-  closeSidebar();
+  closeSidebarIfNarrow();
   hidePopover();
   state.view = "welcome";
   setView("welcome");
@@ -1249,7 +1249,7 @@ async function openFile(options) {
   state.query = cleanQ;
   state.file = null;
   hidePopover();
-  closeSidebar();
+  closeSidebarIfNarrow();
 
   state.view = "loading";
   setView("loading");
@@ -1420,10 +1420,16 @@ function hidePopover() {
 function setSidebarOpen(open) {
   state.sidebarOpen = Boolean(open);
   document.body.classList.toggle("sidebar-open", state.sidebarOpen);
-  els.sidebarScrim.hidden = !state.sidebarOpen;
+  // Desktop docks the explorer as a real column; only the narrow layout uses
+  // a scrim-backed drawer.
+  els.sidebarScrim.hidden = !(state.sidebarOpen && window.innerWidth <= 980);
   els.sidebarToggle.setAttribute("aria-expanded", String(state.sidebarOpen));
   els.sidebarToggle.setAttribute("aria-label", state.sidebarOpen ? "关闭文件树" : "打开文件树");
   els.sidebarToggle.title = state.sidebarOpen ? "关闭文件树 (/)" : "文件树 (/)";
+}
+
+function closeSidebarIfNarrow() {
+  if (window.innerWidth <= 980) closeSidebar();
 }
 
 function closeSidebar() {
@@ -1695,7 +1701,6 @@ function renderTree() {
       const button = makeTreeItem(entry, 0, { fromFilter: true, query: els.treeFilter.value.trim() });
       button.addEventListener("click", () => {
         if (generation !== tree.generation) return;
-        closeSidebar();
         openFile({ path: file, line: null, lines: null, q: "", push: true, source: "tree-filter" });
       });
       els.tree.append(button);
@@ -1885,7 +1890,7 @@ function openPalette() {
     toast("请先保存或退出编辑模式，再跳转到其他文件");
     return;
   }
-  closeSidebar();
+  closeSidebarIfNarrow();
   hidePopover();
   const p = state.palette;
   p.open = true;
@@ -2460,7 +2465,7 @@ function openInspector(tab = "search") {
     toast("请先选择一个仓库", "error");
     return;
   }
-  closeSidebar();
+  closeSidebarIfNarrow();
   state.inspectorOpen = true;
   els.inspector.hidden = false;
   els.inspectorToggle.setAttribute("aria-expanded", "true");
@@ -2710,6 +2715,7 @@ function bindEvents() {
 
   window.addEventListener("resize", () => {
     hidePopover();
+    if (state.sidebarOpen) setSidebarOpen(true);
   });
 
   els.codeScroll.addEventListener("scroll", scheduleCodeWindow, { passive: true });
