@@ -182,7 +182,7 @@ Vim 编辑器常用：`i` 插入、`Esc` 回普通模式、`:w` 保存并回到�
 - **流式 rg**：读取 `rg --json` 标准输出，达到结果上限（250 条）即停止并终止子进程；定义/引用模式只返回声明或符号边界命中。
 - **传输压缩**：JSON / JS / CSS 超过 1 KB 且客户端支持时使用 gzip；编辑器 bundle 仅首次进入编辑时请求，带 `ETag`。
 - **前端零框架**：原生 ES module + DOM API，启动只请求 4 个静态资源和必要接口；代码视图没有虚拟 DOM 开销。
-- **只读代码视口虚拟化**：只把视口上下缓冲内的行放进 DOM，滚动接近边界时增量补行 / 移出行，并用上下 spacer 维持滚动高度；折行高度按行实测量，窗口变化时锚定当前行。手机端行号栏为静态，桌面端只对已渲染窗口内的行号保持 sticky。实测 2576 行 `public/app.js`（390×844，4x CPU 节流，同一无头 Chrome 对比）：DOM 元素 25,883 → 1,236、节点约 54k → 2.7k，sticky 行号 2,576 → 0；触摸模拟滚动主线程耗时 3,185 ms → 101 ms（约 -97%），程序滚动 1,973 ms → 323 ms（约 -84%）。本地模拟仅作相对参考。
+- **只读代码视口虚拟化**：只把视口上下缓冲内的行放进 DOM，滚动接近边界时增量补行 / 移出行，并用上下 spacer 维持滚动高度；折行高度按行实测量，窗口变化时锚定当前行。手机端行号栏为静态，桌面端只对已渲染窗口内的行号保持 sticky。实测记录见 [benchmarks/README.md](https://github.com/apple115/limn-view/blob/main/benchmarks/README.md)：同一 2576 行 `public/app.js`、390×844、4x CPU 节流下，DOM 元素 25,777 → 1,205、常驻高亮 span 17,793 → 695、sticky 行号 2,576 → 0；触摸模拟滚动帧率 12.6 → 108.5 fps，p95 帧间隔 194.5 → 14.6 ms，主线程耗时 6,245 → 2,358 ms；首屏长任务 432 → 203 ms。本地自动化浏览器结果仅作相对参考。
 - **实测参考**（本机 demo，87 行 TypeScript 文件，非基准承诺）：
   - 未缓存 `/api/file?...&q=...`：p50 **0.71 ms**，p95 **9.32 ms**；
   - 命中缓存同一请求：p50 **0.24 ms**，p95 **0.42 ms**；
@@ -203,6 +203,7 @@ Vim 编辑器常用：`i` 插入、`Esc` 回普通模式、`:w` 保存并回到�
 bun test              # 39 个测试：配置、路径隔离、highlight、fd/rg 搜索排序、git、HTTP API、editor bundle、npm 启动器
 bunx tsc --noEmit     # TypeScript 类型检查
 npm pack --dry-run    # 检查发布内容（只包含 bin / server.ts / src / public / README / LICENSE / repos.example.json）
+bash benchmarks/run-mobile-compare.sh 97f60e7^ HEAD   # 移动端只读视图前后对比（需 ego-browser）
 ```
 
 发布到 npm（`package.json` 的 `publishConfig.registry` 已指向 npmjs，不受本机 `npmmirror` 默认源影响；但登录仍需针对 npmjs）：
@@ -232,6 +233,7 @@ src/editor.ts           按需的 CodeMirror 6 + Vim 扩展
 src/editor-bundle.ts    首次请求时用 Bun.build 生成内存 bundle
 public/                 原生前端（index.html / styles.css / app.js）
 tests/                  bun:test 测试
+benchmarks/             移动端滚动基准脚本与历史记录
 ```
 
 ## 实现状态

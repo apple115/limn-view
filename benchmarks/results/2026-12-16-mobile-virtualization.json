@@ -1,0 +1,1674 @@
+{
+  "meta": {
+    "timestamp": "2026-12-16T01:36:24.174Z",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 3,
+      "mobile": true
+    },
+    "settleMs": 900,
+    "scrollMs": 2200,
+    "scrollRangePx": 25000,
+    "targets": [
+      {
+        "name": "before",
+        "ref": "03705c5",
+        "bigUrl": "http://127.0.0.1:4181/?repo=bench&path=src%2Flarge-file.js&line=776&q=openFile",
+        "smallUrl": "http://127.0.0.1:4181/?repo=bench&path=src%2Fsmall-file.ts&q=execFile"
+      },
+      {
+        "name": "after",
+        "ref": "97f60e7",
+        "bigUrl": "http://127.0.0.1:4182/?repo=bench&path=src%2Flarge-file.js&line=776&q=openFile",
+        "smallUrl": "http://127.0.0.1:4182/?repo=bench&path=src%2Fsmall-file.ts&q=execFile"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "target": "before",
+      "ref": "03705c5",
+      "scenario": "big-file-mobile-1x",
+      "cpuRate": 1,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 7.7
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 340,
+      "page": {
+        "nav": {
+          "ttfb": 5.6,
+          "domInteractive": 42.1,
+          "domContentLoaded": 77.3,
+          "loadEventEnd": 113.1,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 104,
+        "lcp": {
+          "start": 404,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 1,
+          "totalMs": 57,
+          "maxMs": 57
+        },
+        "dom": {
+          "elements": 25777,
+          "codeRows": 2576,
+          "syntaxSpansInDom": 17793,
+          "stickyGutters": 2576,
+          "textNodes": 28415,
+          "nodeEstimate": 54192,
+          "outerHtmlKB": 978.1,
+          "scrollHeight": 75883,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21731
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 17,
+            "dur": 21,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 17,
+            "dur": 26,
+            "transfer": 8430,
+            "encoded": 8130,
+            "decoded": 44393
+          },
+          {
+            "name": "/app.js",
+            "start": 17,
+            "dur": 31,
+            "transfer": 21217,
+            "encoded": 20917,
+            "decoded": 85464
+          },
+          {
+            "name": "/api/repos",
+            "start": 77,
+            "dur": 9,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 109,
+            "dur": 59,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 218,
+            "dur": 50,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 336,
+            "dur": 18,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 75883,
+        "clientHeight": 691,
+        "rowsInDom": 2576,
+        "elements": 25777,
+        "frames": 126,
+        "fps": 57.2,
+        "avgMs": 17.5,
+        "p50Ms": 13.9,
+        "p95Ms": 35.1,
+        "maxMs": 131.2,
+        "over33ms": 11,
+        "over50ms": 2
+      },
+      "scrollLongTasks": {
+        "count": 2,
+        "totalMs": 223,
+        "maxMs": 136
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2226.1,
+        "ScriptDuration": 268.9,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "before",
+      "ref": "03705c5",
+      "scenario": "big-file-mobile-4x",
+      "cpuRate": 4,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 6.9
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 834,
+      "page": {
+        "nav": {
+          "ttfb": 9,
+          "domInteractive": 226.2,
+          "domContentLoaded": 232.4,
+          "loadEventEnd": 274.1,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 260,
+        "lcp": {
+          "start": 836,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 3,
+          "totalMs": 432,
+          "maxMs": 209
+        },
+        "dom": {
+          "elements": 25777,
+          "codeRows": 2576,
+          "syntaxSpansInDom": 17793,
+          "stickyGutters": 2576,
+          "textNodes": 28415,
+          "nodeEstimate": 54192,
+          "outerHtmlKB": 978.1,
+          "scrollHeight": 75883,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21731
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 189,
+            "dur": 10,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 190,
+            "dur": 13,
+            "transfer": 8430,
+            "encoded": 8130,
+            "decoded": 44393
+          },
+          {
+            "name": "/app.js",
+            "start": 190,
+            "dur": 16,
+            "transfer": 21217,
+            "encoded": 20917,
+            "decoded": 85464
+          },
+          {
+            "name": "/api/repos",
+            "start": 232,
+            "dur": 4,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 259,
+            "dur": 22,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 296,
+            "dur": 24,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 747,
+            "dur": 27,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 75883,
+        "clientHeight": 691,
+        "rowsInDom": 2576,
+        "elements": 25777,
+        "frames": 12,
+        "fps": 5.2,
+        "avgMs": 192,
+        "p50Ms": 187.5,
+        "p95Ms": 277,
+        "maxMs": 277,
+        "over33ms": 12,
+        "over50ms": 12
+      },
+      "scrollLongTasks": {
+        "count": 13,
+        "totalMs": 2379,
+        "maxMs": 287
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2403.1,
+        "ScriptDuration": 128,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "touch": {
+        "gestureResult": "ok",
+        "focusBefore": {
+          "timedOut": false,
+          "hidden": false,
+          "visibility": "visible",
+          "focus": true,
+          "warmupFrames": 9,
+          "warmupAvgMs": 11.3
+        },
+        "focusAfter": {
+          "hidden": false,
+          "focus": true
+        },
+        "touchScroll": {
+          "scrollTop": 9328,
+          "rowsInDom": 2576,
+          "elements": 25777,
+          "elapsedMs": 6606,
+          "frames": 82,
+          "fps": 12.6,
+          "avgMs": 79.6,
+          "p50Ms": 76.9,
+          "p95Ms": 194.5,
+          "maxMs": 256.3,
+          "over33ms": 58,
+          "over50ms": 57
+        },
+        "mainThreadDuringTouch": {
+          "TaskDuration": 6245.3,
+          "ScriptDuration": 24.4,
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "LayoutCount": 0,
+          "RecalcStyleCount": 0
+        }
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "before",
+      "ref": "03705c5",
+      "scenario": "big-file-mobile-6x",
+      "cpuRate": 6,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 6.9
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 1206,
+      "page": {
+        "nav": {
+          "ttfb": 8.7,
+          "domInteractive": 157.5,
+          "domContentLoaded": 175,
+          "loadEventEnd": 252.9,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 196,
+        "lcp": {
+          "start": 1220,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 4,
+          "totalMs": 668,
+          "maxMs": 318
+        },
+        "dom": {
+          "elements": 25777,
+          "codeRows": 2576,
+          "syntaxSpansInDom": 17793,
+          "stickyGutters": 2576,
+          "textNodes": 28415,
+          "nodeEstimate": 54192,
+          "outerHtmlKB": 978.1,
+          "scrollHeight": 75883,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21731
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 65,
+            "dur": 8,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 66,
+            "dur": 21,
+            "transfer": 8430,
+            "encoded": 8130,
+            "decoded": 44393
+          },
+          {
+            "name": "/app.js",
+            "start": 66,
+            "dur": 24,
+            "transfer": 21217,
+            "encoded": 20917,
+            "decoded": 85464
+          },
+          {
+            "name": "/api/repos",
+            "start": 175,
+            "dur": 2,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 231,
+            "dur": 58,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 542,
+            "dur": 15,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 1097,
+            "dur": 21,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 75883,
+        "clientHeight": 691,
+        "rowsInDom": 2576,
+        "elements": 25777,
+        "frames": 9,
+        "fps": 3.9,
+        "avgMs": 257.8,
+        "p50Ms": 264,
+        "p95Ms": 410.4,
+        "maxMs": 410.4,
+        "over33ms": 9,
+        "over50ms": 9
+      },
+      "scrollLongTasks": {
+        "count": 10,
+        "totalMs": 2477,
+        "maxMs": 377
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2503.3,
+        "ScriptDuration": 187,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "touch": {
+        "gestureResult": "ok",
+        "focusBefore": {
+          "timedOut": false,
+          "hidden": false,
+          "visibility": "visible",
+          "focus": true,
+          "warmupFrames": 9,
+          "warmupAvgMs": 7
+        },
+        "focusAfter": {
+          "hidden": false,
+          "focus": true
+        },
+        "touchScroll": {
+          "scrollTop": 9040,
+          "rowsInDom": 2576,
+          "elements": 25777,
+          "elapsedMs": 7494,
+          "frames": 70,
+          "fps": 9.4,
+          "avgMs": 106.7,
+          "p50Ms": 104.9,
+          "p95Ms": 263.6,
+          "maxMs": 347.2,
+          "over33ms": 44,
+          "over50ms": 43
+        },
+        "mainThreadDuringTouch": {
+          "TaskDuration": 7153.7,
+          "ScriptDuration": 39.5,
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0,
+          "LayoutCount": 0,
+          "RecalcStyleCount": 0
+        }
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "before",
+      "ref": "03705c5",
+      "scenario": "big-file-mobile-4x-slow4g",
+      "cpuRate": 4,
+      "network": "Slow4G(150ms RTT, ~1.6Mbps)",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 11.4
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 1736,
+      "page": {
+        "nav": {
+          "ttfb": 157.4,
+          "domInteractive": 252.8,
+          "domContentLoaded": 541.3,
+          "loadEventEnd": 581.6,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 492,
+        "lcp": {
+          "start": 1732,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0.0804,
+        "longTasks": {
+          "count": 6,
+          "totalMs": 626,
+          "maxMs": 241
+        },
+        "dom": {
+          "elements": 25777,
+          "codeRows": 2576,
+          "syntaxSpansInDom": 17793,
+          "stickyGutters": 2576,
+          "textNodes": 28415,
+          "nodeEstimate": 54192,
+          "outerHtmlKB": 978.1,
+          "scrollHeight": 75883,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21731
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 215,
+            "dur": 169,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 215,
+            "dur": 250,
+            "transfer": 8430,
+            "encoded": 8130,
+            "decoded": 44393
+          },
+          {
+            "name": "/app.js",
+            "start": 215,
+            "dur": 323,
+            "transfer": 21217,
+            "encoded": 20917,
+            "decoded": 85464
+          },
+          {
+            "name": "/api/repos",
+            "start": 541,
+            "dur": 158,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 853,
+            "dur": 154,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 1047,
+            "dur": 335,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 1634,
+            "dur": 157,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 75883,
+        "clientHeight": 691,
+        "rowsInDom": 2576,
+        "elements": 25777,
+        "frames": 15,
+        "fps": 6.6,
+        "avgMs": 150.5,
+        "p50Ms": 159.9,
+        "p95Ms": 201.4,
+        "maxMs": 201.4,
+        "over33ms": 15,
+        "over50ms": 15
+      },
+      "scrollLongTasks": {
+        "count": 16,
+        "totalMs": 2377,
+        "maxMs": 228
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2404.4,
+        "ScriptDuration": 148.3,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "before",
+      "ref": "03705c5",
+      "scenario": "small-file-mobile-4x",
+      "cpuRate": 4,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 6.9
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 304,
+      "page": {
+        "nav": {
+          "ttfb": 8.5,
+          "domInteractive": 96.5,
+          "domContentLoaded": 108.1,
+          "loadEventEnd": 184.8,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 128,
+        "lcp": {
+          "start": 320,
+          "size": 17385,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 1,
+          "totalMs": 110,
+          "maxMs": 110
+        },
+        "dom": {
+          "elements": 832,
+          "codeRows": 65,
+          "syntaxSpansInDom": 392,
+          "stickyGutters": 65,
+          "textNodes": 957,
+          "nodeEstimate": 1789,
+          "outerHtmlKB": 49.3,
+          "scrollHeight": 1880,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 712,
+          "scrollTop": 0
+        },
+        "target": {
+          "present": false,
+          "inView": false
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 26,
+            "dur": 13,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 27,
+            "dur": 18,
+            "transfer": 8430,
+            "encoded": 8130,
+            "decoded": 44393
+          },
+          {
+            "name": "/app.js",
+            "start": 27,
+            "dur": 21,
+            "transfer": 21217,
+            "encoded": 20917,
+            "decoded": 85464
+          },
+          {
+            "name": "/api/repos",
+            "start": 108,
+            "dur": 3,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 168,
+            "dur": 24,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Fsmall-file.ts&q=execFile",
+            "start": 202,
+            "dur": 8,
+            "transfer": 1776,
+            "encoded": 1476,
+            "decoded": 15289
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 267,
+            "dur": 21,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 1880,
+        "clientHeight": 712,
+        "rowsInDom": 65,
+        "elements": 832,
+        "frames": 306,
+        "fps": 138.6,
+        "avgMs": 7.2,
+        "p50Ms": 6.9,
+        "p95Ms": 7.8,
+        "maxMs": 62.4,
+        "over33ms": 1,
+        "over50ms": 1
+      },
+      "scrollLongTasks": {
+        "count": 1,
+        "totalMs": 58,
+        "maxMs": 58
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 1321,
+        "ScriptDuration": 225.6,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "after",
+      "ref": "97f60e7",
+      "scenario": "big-file-mobile-1x",
+      "cpuRate": 1,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 7
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 250,
+      "page": {
+        "nav": {
+          "ttfb": 21.6,
+          "domInteractive": 33.6,
+          "domContentLoaded": 58.7,
+          "loadEventEnd": 109.8,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 80,
+        "lcp": {
+          "start": 240,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "dom": {
+          "elements": 1205,
+          "codeRows": 87,
+          "syntaxSpansInDom": 695,
+          "stickyGutters": 0,
+          "textNodes": 1413,
+          "nodeEstimate": 2618,
+          "outerHtmlKB": 63,
+          "scrollHeight": 74220,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21381
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 26,
+            "dur": 24,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 26,
+            "dur": 26,
+            "transfer": 8459,
+            "encoded": 8159,
+            "decoded": 44544
+          },
+          {
+            "name": "/app.js",
+            "start": 26,
+            "dur": 30,
+            "transfer": 24549,
+            "encoded": 24249,
+            "decoded": 98301
+          },
+          {
+            "name": "/api/repos",
+            "start": 59,
+            "dur": 5,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 74,
+            "dur": 44,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 121,
+            "dur": 42,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 205,
+            "dur": 21,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 74614,
+        "clientHeight": 691,
+        "rowsInDom": 70,
+        "elements": 845,
+        "frames": 300,
+        "fps": 136.2,
+        "avgMs": 7.3,
+        "p50Ms": 6.9,
+        "p95Ms": 13.9,
+        "maxMs": 20.8,
+        "over33ms": 0,
+        "over50ms": 0
+      },
+      "scrollLongTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 698.6,
+        "ScriptDuration": 136,
+        "LayoutDuration": 126.7,
+        "RecalcStyleDuration": 61.3,
+        "LayoutCount": 97,
+        "RecalcStyleCount": 97
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "after",
+      "ref": "97f60e7",
+      "scenario": "big-file-mobile-4x",
+      "cpuRate": 4,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 7
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 563,
+      "page": {
+        "nav": {
+          "ttfb": 7.9,
+          "domInteractive": 67.6,
+          "domContentLoaded": 82.2,
+          "loadEventEnd": 136.4,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 96,
+        "lcp": {
+          "start": 548,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 2,
+          "totalMs": 203,
+          "maxMs": 141
+        },
+        "dom": {
+          "elements": 1205,
+          "codeRows": 87,
+          "syntaxSpansInDom": 695,
+          "stickyGutters": 0,
+          "textNodes": 1413,
+          "nodeEstimate": 2618,
+          "outerHtmlKB": 63,
+          "scrollHeight": 74220,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21381
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 27,
+            "dur": 13,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 27,
+            "dur": 17,
+            "transfer": 8459,
+            "encoded": 8159,
+            "decoded": 44544
+          },
+          {
+            "name": "/app.js",
+            "start": 27,
+            "dur": 21,
+            "transfer": 24549,
+            "encoded": 24249,
+            "decoded": 98301
+          },
+          {
+            "name": "/api/repos",
+            "start": 82,
+            "dur": 2,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 124,
+            "dur": 29,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 177,
+            "dur": 11,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 480,
+            "dur": 20,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 74614,
+        "clientHeight": 691,
+        "rowsInDom": 103,
+        "elements": 1220,
+        "frames": 27,
+        "fps": 12.2,
+        "avgMs": 82.3,
+        "p50Ms": 83.3,
+        "p95Ms": 125.7,
+        "maxMs": 132,
+        "over33ms": 26,
+        "over50ms": 26
+      },
+      "scrollLongTasks": {
+        "count": 26,
+        "totalMs": 2161,
+        "maxMs": 130
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2213.7,
+        "ScriptDuration": 448,
+        "LayoutDuration": 623.3,
+        "RecalcStyleDuration": 280.4,
+        "LayoutCount": 50,
+        "RecalcStyleCount": 50
+      },
+      "touch": {
+        "gestureResult": "ok",
+        "focusBefore": {
+          "timedOut": false,
+          "hidden": false,
+          "visibility": "visible",
+          "focus": true,
+          "warmupFrames": 9,
+          "warmupAvgMs": 6.9
+        },
+        "focusAfter": {
+          "hidden": false,
+          "focus": true
+        },
+        "touchScroll": {
+          "scrollTop": 9288,
+          "rowsInDom": 92,
+          "elements": 1150,
+          "elapsedMs": 6481,
+          "frames": 702,
+          "fps": 108.5,
+          "avgMs": 9.2,
+          "p50Ms": 7,
+          "p95Ms": 14.6,
+          "maxMs": 117.4,
+          "over33ms": 13,
+          "over50ms": 7
+        },
+        "mainThreadDuringTouch": {
+          "TaskDuration": 2357.5,
+          "ScriptDuration": 267.1,
+          "LayoutDuration": 157.8,
+          "RecalcStyleDuration": 53.3,
+          "LayoutCount": 24,
+          "RecalcStyleCount": 24
+        }
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "after",
+      "ref": "97f60e7",
+      "scenario": "big-file-mobile-6x",
+      "cpuRate": 6,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 7
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 815,
+      "page": {
+        "nav": {
+          "ttfb": 12.1,
+          "domInteractive": 126,
+          "domContentLoaded": 142.4,
+          "loadEventEnd": 304.9,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 164,
+        "lcp": {
+          "start": 828,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 6,
+          "totalMs": 499,
+          "maxMs": 153
+        },
+        "dom": {
+          "elements": 1205,
+          "codeRows": 87,
+          "syntaxSpansInDom": 695,
+          "stickyGutters": 0,
+          "textNodes": 1413,
+          "nodeEstimate": 2618,
+          "outerHtmlKB": 63,
+          "scrollHeight": 74220,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21381
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 36,
+            "dur": 9,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 36,
+            "dur": 20,
+            "transfer": 8459,
+            "encoded": 8159,
+            "decoded": 44544
+          },
+          {
+            "name": "/app.js",
+            "start": 36,
+            "dur": 24,
+            "transfer": 24549,
+            "encoded": 24249,
+            "decoded": 98301
+          },
+          {
+            "name": "/api/repos",
+            "start": 142,
+            "dur": 3,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 259,
+            "dur": 63,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 361,
+            "dur": 37,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 795,
+            "dur": 25,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 74614,
+        "clientHeight": 691,
+        "rowsInDom": 75,
+        "elements": 889,
+        "frames": 16,
+        "fps": 6.9,
+        "avgMs": 144.6,
+        "p50Ms": 131.9,
+        "p95Ms": 320.1,
+        "maxMs": 320.1,
+        "over33ms": 15,
+        "over50ms": 15
+      },
+      "scrollLongTasks": {
+        "count": 15,
+        "totalMs": 2276,
+        "maxMs": 318
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2324.3,
+        "ScriptDuration": 512.8,
+        "LayoutDuration": 594.9,
+        "RecalcStyleDuration": 335.2,
+        "LayoutCount": 21,
+        "RecalcStyleCount": 21
+      },
+      "touch": {
+        "gestureResult": "ok",
+        "focusBefore": {
+          "timedOut": false,
+          "hidden": false,
+          "visibility": "visible",
+          "focus": true,
+          "warmupFrames": 9,
+          "warmupAvgMs": 8.7
+        },
+        "focusAfter": {
+          "hidden": false,
+          "focus": true
+        },
+        "touchScroll": {
+          "scrollTop": 9429,
+          "rowsInDom": 91,
+          "elements": 1138,
+          "elapsedMs": 5653,
+          "frames": 537,
+          "fps": 95.1,
+          "avgMs": 10.5,
+          "p50Ms": 7,
+          "p95Ms": 14.7,
+          "maxMs": 118.1,
+          "over33ms": 12,
+          "over50ms": 11
+        },
+        "mainThreadDuringTouch": {
+          "TaskDuration": 2450.3,
+          "ScriptDuration": 231.5,
+          "LayoutDuration": 267.5,
+          "RecalcStyleDuration": 87.1,
+          "LayoutCount": 20,
+          "RecalcStyleCount": 20
+        }
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "after",
+      "ref": "97f60e7",
+      "scenario": "big-file-mobile-4x-slow4g",
+      "cpuRate": 4,
+      "network": "Slow4G(150ms RTT, ~1.6Mbps)",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 7
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 1440,
+      "page": {
+        "nav": {
+          "ttfb": 156.8,
+          "domInteractive": 215.9,
+          "domContentLoaded": 513.2,
+          "loadEventEnd": 558.4,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 460,
+        "lcp": {
+          "start": 1460,
+          "size": 19703,
+          "tag": "SPAN"
+        },
+        "cls": 0.0804,
+        "longTasks": {
+          "count": 2,
+          "totalMs": 206,
+          "maxMs": 115
+        },
+        "dom": {
+          "elements": 1205,
+          "codeRows": 87,
+          "syntaxSpansInDom": 695,
+          "stickyGutters": 0,
+          "textNodes": 1413,
+          "nodeEstimate": 2618,
+          "outerHtmlKB": 63,
+          "scrollHeight": 74220,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 691,
+          "scrollTop": 21381
+        },
+        "target": {
+          "line": "776",
+          "present": true,
+          "inView": true,
+          "text": "}"
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 178,
+            "dur": 164,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 178,
+            "dur": 222,
+            "transfer": 8459,
+            "encoded": 8159,
+            "decoded": 44544
+          },
+          {
+            "name": "/app.js",
+            "start": 215,
+            "dur": 295,
+            "transfer": 24549,
+            "encoded": 24249,
+            "decoded": 98301
+          },
+          {
+            "name": "/api/repos",
+            "start": 513,
+            "dur": 165,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 812,
+            "dur": 159,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Flarge-file.js&q=openFile",
+            "start": 986,
+            "dur": 337,
+            "transfer": 36374,
+            "encoded": 36074,
+            "decoded": 683360
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 1428,
+            "dur": 158,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 74614,
+        "clientHeight": 691,
+        "rowsInDom": 70,
+        "elements": 845,
+        "frames": 69,
+        "fps": 31.1,
+        "avgMs": 32.1,
+        "p50Ms": 27.5,
+        "p95Ms": 76.4,
+        "maxMs": 104.2,
+        "over33ms": 32,
+        "over50ms": 18
+      },
+      "scrollLongTasks": {
+        "count": 16,
+        "totalMs": 1098,
+        "maxMs": 106
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 2106.3,
+        "ScriptDuration": 408.9,
+        "LayoutDuration": 558.1,
+        "RecalcStyleDuration": 248.5,
+        "LayoutCount": 75,
+        "RecalcStyleCount": 75
+      },
+      "stableFocus": true
+    },
+    {
+      "target": "after",
+      "ref": "97f60e7",
+      "scenario": "small-file-mobile-4x",
+      "cpuRate": 4,
+      "network": "no throttling",
+      "attempt": 1,
+      "focusStart": {
+        "timedOut": false,
+        "hidden": false,
+        "visibility": "visible",
+        "focus": true,
+        "warmupFrames": 9,
+        "warmupAvgMs": 7
+      },
+      "focusAfterScroll": {
+        "hidden": false,
+        "focus": true
+      },
+      "wallLoadMs": 292,
+      "page": {
+        "nav": {
+          "ttfb": 6.3,
+          "domInteractive": 54,
+          "domContentLoaded": 67.9,
+          "loadEventEnd": 137.3,
+          "transfer": 3898,
+          "encoded": 3598,
+          "decoded": 12390
+        },
+        "fcp": 88,
+        "lcp": {
+          "start": 88,
+          "size": 1484,
+          "tag": "SPAN"
+        },
+        "cls": 0,
+        "longTasks": {
+          "count": 2,
+          "totalMs": 190,
+          "maxMs": 139
+        },
+        "dom": {
+          "elements": 831,
+          "codeRows": 64,
+          "syntaxSpansInDom": 392,
+          "stickyGutters": 0,
+          "textNodes": 956,
+          "nodeEstimate": 1787,
+          "outerHtmlKB": 49.3,
+          "scrollHeight": 1880,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "clientHeight": 712,
+          "scrollTop": 0
+        },
+        "target": {
+          "present": false,
+          "inView": false
+        },
+        "resources": [
+          {
+            "name": "/limn.css",
+            "start": 17,
+            "dur": 13,
+            "transfer": 915,
+            "encoded": 615,
+            "decoded": 615
+          },
+          {
+            "name": "/styles.css",
+            "start": 18,
+            "dur": 16,
+            "transfer": 8459,
+            "encoded": 8159,
+            "decoded": 44544
+          },
+          {
+            "name": "/app.js",
+            "start": 18,
+            "dur": 20,
+            "transfer": 24549,
+            "encoded": 24249,
+            "decoded": 98301
+          },
+          {
+            "name": "/api/repos",
+            "start": 68,
+            "dur": 3,
+            "transfer": 339,
+            "encoded": 39,
+            "decoded": 39
+          },
+          {
+            "name": "/api/tree?repo=bench",
+            "start": 120,
+            "dur": 20,
+            "transfer": 379,
+            "encoded": 79,
+            "decoded": 79
+          },
+          {
+            "name": "/api/file?repo=bench&path=src%2Fsmall-file.ts&q=execFile",
+            "start": 150,
+            "dur": 8,
+            "transfer": 1778,
+            "encoded": 1478,
+            "decoded": 15290
+          },
+          {
+            "name": "/api/tree?repo=bench&path=src",
+            "start": 232,
+            "dur": 71,
+            "transfer": 473,
+            "encoded": 173,
+            "decoded": 173
+          }
+        ]
+      },
+      "scroll": {
+        "scrollHeight": 1880,
+        "clientHeight": 712,
+        "rowsInDom": 64,
+        "elements": 831,
+        "frames": 305,
+        "fps": 138.3,
+        "avgMs": 7.2,
+        "p50Ms": 6.9,
+        "p95Ms": 7.8,
+        "maxMs": 21.1,
+        "over33ms": 0,
+        "over50ms": 0
+      },
+      "scrollLongTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "mainThreadDuringScroll": {
+        "TaskDuration": 747.8,
+        "ScriptDuration": 132,
+        "LayoutDuration": 29.4,
+        "RecalcStyleDuration": 6.5,
+        "LayoutCount": 16,
+        "RecalcStyleCount": 16
+      },
+      "stableFocus": true
+    }
+  ]
+}
