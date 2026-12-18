@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "limn-view": "./bin/limn-view.js"
+    "limn-view": "bin/limn-view.js"
   },
   "files": [
     "bin",
