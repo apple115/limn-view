@@ -1,6 +1,6 @@
 {
   "name": "limn-view",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "Fast multi-repo code viewer with limn-hl, fd, rg, git and an on-demand Vim editor",
   "license": "MIT",
   "type": "module",

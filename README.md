@@ -29,17 +29,17 @@
 
 ```bash
 # 从 npm 运行（固定版本可省去 latest 查询；首次会下载依赖与内置 Bun）
-npx --yes limn-view@1.0.0 --workspace ~/Develop
+npx --yes limn-view@0.0.1 --workspace ~/Develop
 
-# 还未发布时，本地打包直接试（注意 --package= 后跟 tarball，再写命令名）
+# 或从本地打包直接试（注意 --package= 后跟 tarball，再写命令名）
 npm pack
-npx --yes --package=./limn-view-1.0.0.tgz limn-view --workspace ~/Develop
+npx --yes --package=./limn-view-0.0.1.tgz limn-view --workspace ~/Develop
 ```
 
 - 仅需 Node.js 18+ 来启动 `bin/limn-view.js`；真正运行服务的是 Bun。
 - `bun` 是可选依赖（`optionalDependencies`）。启动器按以下顺序寻找 Bun：`BUN_BIN` → 包内自带的 `node_modules/bun/bin/bun.exe` → `PATH` → `~/.bun/bin/bun` / Homebrew 等常见位置。
 - 首次 `npx` 会下载包和 Bun 二进制（约 85 MB 解压后大小，取决于平台与网络）；之后走 npm 缓存，启动很快。若机器已装 Bun，也可用 `npm install -g limn-view --omit=optional` 避免下载内置 Bun。
-- 如果本机 npm 配了 `min-release-age`（例如 7 天），而某个依赖版本刚发布不足这个天数，`npx` 可能报 `ETARGET`。可等几天，或临时用 `npm_config_min_release_age=0 npx --yes limn-view@1.0.0 --workspace ~/Develop`；这不影响 `npm publish` 本身。
+- 如果本机 npm 配了 `min-release-age`（例如 7 天），而某个依赖版本刚发布不足这个天数，`npx` 可能报 `ETARGET`。可等几天，或临时用 `npm_config_min_release_age=0 npx --yes limn-view@0.0.1 --workspace ~/Develop`；这不影响 `npm publish` 本身。
 - 如果 npm 安装时禁用了生命周期脚本，包内 Bun 可能只是占位文件，启动器会跳过它并使用系统 Bun；两者都没有时会给出安装提示（`curl -fsSL https://bun.sh/install | bash` 或 `BUN_BIN=/path/to/bun`）。
 - `fd`、`rg`、`git` 仍需在运行机器的 `PATH` 中。
 - 与直接执行一样，远程访问仍需配置 `tailscale serve`。
@@ -212,10 +212,10 @@ bash benchmarks/run-mobile-compare.sh 97f60e7^ HEAD   # 移动端只读视图前
 ```bash
 npm login --registry=https://registry.npmjs.org
 npm publish            # 会使用 publishConfig.registry=https://registry.npmjs.org、access=public
-npx --yes limn-view@1.0.0 --workspace ~/Develop
+npx --yes limn-view@0.0.1 --workspace ~/Develop
 ```
 
-npm 登录/token 放在用户自己的环境里；不要把 token 写进仓库。当前包名 `limn-view` 在 npmjs 上未被占用，GitHub 仓库为公开仓库。
+npm 登录/token 放在用户自己的环境里；不要把 token 写进仓库。npm 包：https://www.npmjs.com/package/limn-view ，GitHub 仓库为公开仓库。
 
 测试用真实 `fd` / `rg` / `git` 与临时仓库运行；HTTP 测试直接调用 `createApp().fetch`，不需要监听端口。
 
