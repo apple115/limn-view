@@ -25,6 +25,8 @@ const els = {
   jumpBtn: $("jump-btn"),
   jumpKbd: $("jump-kbd"),
   inspectorToggle: $("inspector-toggle"),
+  themeToggle: $("theme-toggle"),
+  themeColorMeta: $("theme-color-meta"),
   copyLinkBtn: $("copy-link-btn"),
   fileToolbar: $("file-toolbar"),
   breadcrumbs: $("breadcrumbs"),
@@ -77,6 +79,7 @@ const tabButtons = [...document.querySelectorAll(".inspector-tab")];
 const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
 const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl+";
 const RECENT_KEY = "limn-view:recent:v1";
+const THEME_KEY = "limn-view:theme:v1";
 const MAX_RECENT = 6;
 const NARROW_CODE_QUERY = window.matchMedia("(max-width: 980px)");
 
@@ -189,6 +192,69 @@ const state = {
   },
   sidebarOpen: false,
 };
+
+/* ------------------------------ theme ------------------------------
+   The inline bootstrap (theme-init.js) already set <html data-theme> before
+   first paint; here we adopt it, wire the toggle, and keep it in sync.
+   An explicit user choice is persisted; with no stored choice the app
+   follows the OS color scheme live. */
+
+function storedTheme() {
+  try {
+    const value = window.localStorage.getItem(THEME_KEY);
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function systemTheme() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function applyTheme(theme, options = {}) {
+  document.documentElement.dataset.theme = theme;
+  if (options.persist) {
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Storage may be blocked; the choice still applies for this session.
+    }
+  }
+  if (els.themeColorMeta) {
+    els.themeColorMeta.setAttribute("content", theme === "dark" ? "#1b1a16" : "#f4f0e6");
+  }
+  if (els.themeToggle) {
+    const dark = theme === "dark";
+    const label = dark ? "切换到浅色模式" : "切换到深色模式";
+    els.themeToggle.setAttribute("aria-pressed", String(dark));
+    els.themeToggle.setAttribute("aria-label", label);
+    els.themeToggle.title = label;
+    const text = els.themeToggle.querySelector(".theme-label");
+    if (text) text.textContent = dark ? "浅色" : "深色";
+  }
+}
+
+function initTheme() {
+  applyTheme(currentTheme());
+  els.themeToggle?.addEventListener("click", () => {
+    applyTheme(currentTheme() === "dark" ? "light" : "dark", { persist: true });
+  });
+  const schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const onSystemChange = (event) => {
+    if (!storedTheme()) applyTheme(event.matches ? "dark" : "light");
+  };
+  if (typeof schemeQuery.addEventListener === "function") schemeQuery.addEventListener("change", onSystemChange);
+  else if (typeof schemeQuery.addListener === "function") schemeQuery.addListener(onSystemChange);
+  window.addEventListener("storage", (event) => {
+    if (event.key !== THEME_KEY) return;
+    applyTheme(event.newValue === "dark" || event.newValue === "light" ? event.newValue : systemTheme());
+  });
+}
 
 /* ------------------------------ utilities ------------------------------ */
 
@@ -2975,6 +3041,7 @@ function bindEvents() {
 /* ------------------------------ boot ------------------------------ */
 
 async function boot() {
+  initTheme();
   bindEvents();
   const ok = await loadRepos();
   if (!ok) return;

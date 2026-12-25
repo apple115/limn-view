@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resolveLanguage, highlightSource } from "../src/highlight";
+import { DARK_SYNTAX_THEME, LIGHT_SYNTAX_THEME, LIMN_CSS, resolveLanguage, highlightSource } from "../src/highlight";
 
 function stripTags(html: string): string {
   return html.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -15,6 +15,21 @@ describe("language selection", () => {
     expect(resolveLanguage("Cargo.toml", "[package]\n")).toBe("toml");
     expect(resolveLanguage("deploy.yaml", "a: 1\n")).toBe("yaml");
     expect(resolveLanguage("Makefile", "all:\n\techo hi\n")).toBe("make");
+  });
+});
+
+describe("syntax theme CSS", () => {
+  test("binds light and dark token variables to the data-theme attribute", () => {
+    expect(LIGHT_SYNTAX_THEME.scheme).toBe("light");
+    expect(DARK_SYNTAX_THEME.scheme).toBe("dark");
+    // Token classes resolve through variables so one rendered file serves both modes.
+    expect(LIMN_CSS).toContain(".limn-kwd { color: var(--limn-kwd); }");
+    expect(LIMN_CSS).toContain(':root[data-theme="dark"]');
+    expect(LIMN_CSS).toContain(`--limn-kwd: ${LIGHT_SYNTAX_THEME.tokens[1]}`);
+    expect(LIMN_CSS).toContain(`--limn-kwd: ${DARK_SYNTAX_THEME.tokens[1]}`);
+    if (LIGHT_SYNTAX_THEME.tokens[1]) {
+      expect(LIMN_CSS).not.toContain(`.limn-kwd { color: ${LIGHT_SYNTAX_THEME.tokens[1]}; }`);
+    }
   });
 });
 

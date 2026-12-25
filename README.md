@@ -14,6 +14,7 @@
 | 文件定位 | `fd` 按路径过滤；`⌘P` / `Ctrl+P` 快速打开文件 |
 | 文件树 | 顶部「文件」按钮可切换的折叠式停靠侧栏：默认折叠，直达链接以全宽代码区打开；点开后与代码区并排（无遮罩），点击文件保持展开以便连续浏览，当前文件高亮；目录懒加载，点 `×` / `Esc` 或再点按钮收起。窄屏改为覆盖抽屉，选文件后自动收起 |
 | 代码高亮 | `limn-hl` 词法分析与配色，按行输出行号 + 安全 HTML；CRLF、空文件、无尾换行均按行对齐 |
+| 深色模式 | 顶部「深色/浅色」按钮切换；默认跟随系统 `prefers-color-scheme`，手动选择后存入 `localStorage`(`limn-view:theme:v1`) 并跨标签页同步。语法配色走 `limn.css` 的 `--limn-*` 变量（浅色 `oneLight` / 深色 `everforestDark`），切换即时生效、无需重新请求文件，Vim 编辑器共用同一套变量 |
 | 直达链接 | `repo`、`path`、`line`、`lines`、`q` 参数；目标行滚动居中，区间整段高亮，`q` 字面量/不区分大小写地叠加 `<mark>` 且不破坏高亮标签 |
 | 符号查询 | 点击代码中的词弹出「查定义 / 查引用」；`rg` 语言感知定义模式 + 符号边界 + 当前文件/目录优先排序 |
 | Git 检视 | 当前文件或整仓 `git diff`（与 `HEAD` 比较）、最近 30 条 `git log`、指定行 `git blame` |
@@ -173,7 +174,7 @@ Vim 编辑器常用：`i` 插入、`Esc` 回普通模式、`:w` 保存并回到�
 | `GET /api/search?repo=&q=&mode=&path=` | `mode=text\|defs\|refs`；`path` 为当前文件用于排序 |
 | `GET /api/git?repo=&view=&path=&line=` | `view=diff\|log\|blame` |
 | `GET /assets/editor.js` | 按需构建并缓存到内存的 CodeMirror + Vim bundle，支持 `ETag` / `304` 和 gzip |
-| `GET /limn.css` | 由 `limn-hl` 主题生成的语法配色 |
+| `GET /limn.css` | 由 `limn-hl` 主题生成的语法配色：`--limn-*` 变量按 `<html data-theme>` 分浅/深两套，token 规则共用变量 |
 
 ## 性能设计
 

@@ -23,6 +23,24 @@
   --mark-q: #ffe27a;
   --editor-selection: #d7e4e0;
   --editor-active-line: #f1ede2;
+  --on-mark: #23241f;
+  --line-ink: #594212;
+  --meta-line-ink: #684e16;
+  --inv-bg: #23241f;
+  --inv-fg: #f4f0e6;
+  --inv-hover: #34352d;
+  --hover-wash: rgba(35, 36, 31, 0.05);
+  --row-hover: rgba(35, 36, 31, 0.028);
+  --grid-line: rgba(35, 36, 31, 0.035);
+  --focus-ring: rgba(47, 107, 99, 0.12);
+  --teal-line: rgba(47, 107, 99, 0.65);
+  --diff-add-bg: rgba(47, 107, 99, 0.1);
+  --diff-add-ink: #245c48;
+  --diff-del-bg: rgba(196, 84, 44, 0.1);
+  --diff-del-ink: #96401f;
+  --edit-hover-bg: #fffdf7;
+  --gutter-hover-bg: #f5f0e6;
+  --scrim: rgba(31, 30, 25, 0.42);
   --mono: "JetBrains Mono", "SFMono-Regular", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   --sans: "Avenir Next", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --code-size: 13px;
@@ -34,6 +52,56 @@
   --shadow-pop: 0 18px 44px rgba(35, 36, 31, 0.18), 0 2px 8px rgba(35, 36, 31, 0.08);
   --shadow-soft: 0 4px 14px rgba(35, 36, 31, 0.08);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+/* Dark theme: warm charcoal paper, lifted oxide/teal accents. The syntax
+   token colors live in /limn.css, bound to this same data-theme attribute. */
+:root[data-theme="dark"] {
+  --paper: #1b1a16;
+  --paper-raised: #23211c;
+  --paper-sunk: #2b2821;
+  --paper-deep: #363229;
+  --ink: #ede7d7;
+  --ink-soft: #d3ccb8;
+  --ink-muted: #a8a28f;
+  --ink-faint: #8f8978;
+  --line: #3b382e;
+  --line-soft: #302d25;
+  --line-strong: #5a5546;
+  --accent: #e07a4a;
+  --accent-strong: #f09a68;
+  --accent-wash: #3f2d22;
+  --accent-soft: #6e4a33;
+  --teal: #7ec2b1;
+  --teal-wash: #263f39;
+  --mark-line: #4d4020;
+  --mark-target: #66541f;
+  --mark-line-edge: #d9a93f;
+  --mark-q: #e9c94a;
+  --editor-selection: #37504a;
+  --editor-active-line: #2b2821;
+  --on-mark: #211e15;
+  --line-ink: #e8cf8a;
+  --meta-line-ink: #e8cf8a;
+  --inv-bg: #ede7d7;
+  --inv-fg: #23211c;
+  --inv-hover: #d8d0ba;
+  --hover-wash: rgba(237, 231, 215, 0.06);
+  --row-hover: rgba(237, 231, 215, 0.04);
+  --grid-line: rgba(237, 231, 215, 0.05);
+  --focus-ring: rgba(126, 194, 177, 0.2);
+  --teal-line: rgba(126, 194, 177, 0.6);
+  --diff-add-bg: rgba(126, 194, 177, 0.13);
+  --diff-add-ink: #93cdbb;
+  --diff-del-bg: rgba(224, 122, 74, 0.14);
+  --diff-del-ink: #f0a37c;
+  --edit-hover-bg: #2f2c24;
+  --gutter-hover-bg: #29261f;
+  --scrim: rgba(10, 9, 7, 0.55);
+  --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
 }
 
 * {
@@ -178,8 +246,8 @@ kbd {
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--inv-bg);
+  color: var(--inv-fg);
 }
 
 .brand-mark svg {
@@ -227,7 +295,7 @@ kbd {
 
 .repo-switch:focus-within {
   border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(47, 107, 99, 0.12);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .repo-dot {
@@ -339,8 +407,21 @@ kbd {
 }
 
 .top-btn[aria-expanded="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+}
+
+/* Theme toggle: moon in light (click for dark), sun in dark. */
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: inline-flex;
 }
 
 .top-btn svg {
@@ -452,7 +533,7 @@ body.sidebar-open .sidebar {
 
 .tree-filter:focus-within {
   border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(47, 107, 99, 0.1);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .tree-filter svg {
@@ -527,7 +608,7 @@ body.sidebar-open .sidebar {
 }
 
 .tree-item:hover {
-  background: rgba(35, 36, 31, 0.05);
+  background: var(--hover-wash);
   color: var(--ink);
 }
 
@@ -592,7 +673,7 @@ body.sidebar-open .sidebar {
 
 .tree-mark {
   background: var(--mark-q);
-  color: var(--ink);
+  color: var(--on-mark);
   border-radius: 2px;
   padding: 0;
 }
@@ -735,12 +816,12 @@ button.crumb:hover {
 
 .meta-chip.is-q {
   background: var(--mark-q);
-  color: var(--ink);
+  color: var(--on-mark);
 }
 
 .meta-chip.is-line {
   background: var(--mark-line);
-  color: #684e16;
+  color: var(--meta-line-ink);
 }
 
 .meta-chip.is-warn {
@@ -784,7 +865,7 @@ button.crumb:hover {
 
 .edit-btn:hover {
   border-color: var(--ink);
-  background: #fffdf7;
+  background: var(--edit-hover-bg);
 }
 
 .edit-btn kbd {
@@ -815,8 +896,8 @@ button.crumb:hover {
   overflow: auto;
   background-color: var(--paper-raised);
   background-image:
-    linear-gradient(rgba(35, 36, 31, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35, 36, 31, 0.035) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: -1px -1px;
 }
@@ -883,15 +964,15 @@ button.crumb:hover {
 .primary-btn {
   height: 38px;
   padding: 0 14px;
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+  border-color: var(--inv-bg);
   box-shadow: 0 2px 0 rgba(35, 36, 31, 0.18);
 }
 
 .primary-btn:hover {
-  background: #34352d;
-  border-color: #34352d;
+  background: var(--inv-hover);
+  border-color: var(--inv-hover);
 }
 
 .primary-btn:active {
@@ -1186,7 +1267,7 @@ button.crumb:hover {
 }
 
 .code-row:hover {
-  background: rgba(35, 36, 31, 0.028);
+  background: var(--row-hover);
 }
 
 .code-gutter {
@@ -1208,7 +1289,7 @@ button.crumb:hover {
 }
 
 .code-row:hover .code-gutter {
-  background: #f5f0e6;
+  background: var(--gutter-hover-bg);
   color: var(--ink-muted);
 }
 
@@ -1226,7 +1307,7 @@ button.crumb:hover {
 
 .code-row.is-line .code-gutter {
   background: var(--mark-line);
-  color: #594212;
+  color: var(--line-ink);
   font-weight: 600;
 }
 
@@ -1274,7 +1355,7 @@ button.crumb:hover {
   padding: 0;
   border-radius: 2px;
   background: var(--mark-q);
-  color: inherit;
+  color: var(--on-mark);
   box-shadow: 0 0 0 1px rgba(198, 145, 47, 0.2);
 }
 
@@ -1288,7 +1369,7 @@ button.crumb:hover {
   cursor: pointer;
   text-decoration: underline;
   text-decoration-style: dotted;
-  text-decoration-color: rgba(47, 107, 99, 0.65);
+  text-decoration-color: var(--teal-line);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -1339,8 +1420,8 @@ button.crumb:hover {
   flex: none;
   padding: 2px 5px;
   border-radius: 4px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--inv-bg);
+  color: var(--inv-fg);
   font-family: var(--mono);
   font-size: 9.5px;
   font-weight: 600;
@@ -1669,7 +1750,7 @@ button.crumb:hover {
 .log-subject mark,
 .blame-summary mark {
   background: var(--mark-q);
-  color: var(--ink);
+  color: var(--on-mark);
   border-radius: 2px;
 }
 
@@ -1749,13 +1830,13 @@ button.crumb:hover {
 }
 
 .diff-line.add {
-  background: rgba(47, 107, 99, 0.1);
-  color: #245c48;
+  background: var(--diff-add-bg);
+  color: var(--diff-add-ink);
 }
 
 .diff-line.del {
-  background: rgba(196, 84, 44, 0.1);
-  color: #96401f;
+  background: var(--diff-del-bg);
+  color: var(--diff-del-ink);
 }
 
 .diff-line.hunk {
@@ -1804,8 +1885,8 @@ button.crumb:hover {
 .log-hash {
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--inv-bg);
+  color: var(--inv-fg);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -1918,7 +1999,7 @@ button.crumb:hover {
 
 .search-input-wrap:focus-within {
   border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(47, 107, 99, 0.1);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .search-input-wrap svg {
@@ -1997,7 +2078,7 @@ button.crumb:hover {
   width: 224px;
   padding: 11px;
   border-radius: 10px;
-  background: var(--ink);
+  background: var(--inv-bg);
   color: var(--paper);
   box-shadow: var(--shadow-pop);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2077,7 +2158,7 @@ button.crumb:hover {
   align-items: flex-start;
   justify-content: center;
   padding: max(10vh, 54px) 16px 24px;
-  background: rgba(31, 30, 25, 0.42);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
@@ -2264,8 +2345,8 @@ button.crumb:hover {
   padding: 9px 13px;
   border-left: 3px solid var(--accent);
   border-radius: 7px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--inv-bg);
+  color: var(--inv-fg);
   box-shadow: var(--shadow-pop);
   font-size: 12px;
   line-height: 1.55;
@@ -2290,7 +2371,7 @@ button.crumb:hover {
   position: fixed;
   inset: var(--topbar-h) 0 0;
   z-index: 68;
-  background: rgba(31, 30, 25, 0.38);
+  background: var(--scrim);
 }
 
 @media (min-width: 981px) {
@@ -2325,6 +2406,69 @@ button.crumb:hover {
   background: var(--ink-faint);
   background-clip: padding-box;
   border: 3px solid transparent;
+}
+
+/* ---------- Dark-theme component fixes ----------
+   Inverted surfaces flip to light in dark mode, so their translucent-white
+   details are re-based on ink; drawer shadows need a darker touch. */
+:root[data-theme="dark"] .primary-btn kbd {
+  background: rgba(35, 36, 31, 0.1);
+  border-color: rgba(35, 36, 31, 0.22);
+  border-bottom-color: rgba(35, 36, 31, 0.32);
+  color: var(--inv-fg);
+}
+
+:root[data-theme="dark"] .symbol-popover {
+  border-color: rgba(35, 36, 31, 0.18);
+}
+
+:root[data-theme="dark"] .symbol-kicker {
+  color: var(--ink-muted);
+}
+
+:root[data-theme="dark"] .symbol-head code {
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .symbol-actions button {
+  border-color: rgba(35, 36, 31, 0.18);
+  background: rgba(35, 36, 31, 0.06);
+}
+
+:root[data-theme="dark"] .symbol-actions button:hover {
+  background: rgba(35, 36, 31, 0.12);
+  border-color: rgba(35, 36, 31, 0.32);
+}
+
+:root[data-theme="dark"] .sym-key {
+  background: rgba(35, 36, 31, 0.12);
+  color: var(--inv-fg);
+}
+
+@media (max-width: 980px) {
+  :root[data-theme="dark"] .sidebar {
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
+  }
+  :root[data-theme="dark"] .inspector {
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Smooth the theme switch on the big surfaces (elements with their own
+   transition keep theirs). */
+body,
+.topbar,
+.sidebar,
+.main,
+.file-toolbar,
+.inspector,
+.statusbar,
+.code-scroll,
+.code-view,
+.code-gutter,
+.editor-bar,
+.welcome {
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
 /* ---------- Responsive ---------- */

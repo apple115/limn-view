@@ -179,6 +179,20 @@ describe("HTTP API", () => {
     expect(await page.text()).toContain("limn");
   });
 
+  test("serves the theme bootstrap and toggle for dark mode", async () => {
+    const init = await app.fetch(new Request("http://localhost/theme-init.js"));
+    expect(init.status).toBe(200);
+    const initText = await init.text();
+    expect(initText).toContain("limn-view:theme:v1");
+    expect(initText).toContain("prefers-color-scheme: dark");
+    const page = await (await app.fetch(new Request("http://localhost/"))).text();
+    expect(page).toContain('id="theme-toggle"');
+    // The bootstrap must run before the stylesheets so first paint is themed.
+    expect(page.indexOf("/theme-init.js")).toBeLessThan(page.indexOf("/styles.css"));
+    const styles = await (await app.fetch(new Request("http://localhost/styles.css"))).text();
+    expect(styles).toContain(':root[data-theme="dark"]');
+  });
+
   test("bundles the heavy Vim editor on demand and supports conditional caching", async () => {
     const first = await app.fetch(new Request("http://localhost/assets/editor.js"));
     expect(first.status).toBe(200);

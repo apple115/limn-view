@@ -1,11 +1,25 @@
 import { kindName, splitLines, TokenKind, type Token } from "limn-hl";
 import { detect } from "limn-hl/detect";
 import { all } from "limn-hl/lang";
-import { css } from "limn-hl/render";
-import { oneLight } from "limn-hl/theme";
+import { cssVars, cssVarRules } from "limn-hl/render";
+import { everforestDark, oneLight, type Theme } from "limn-hl/theme";
 
-export const SYNTAX_THEME = oneLight;
-export const LIMN_CSS = css(SYNTAX_THEME, "limn");
+export const LIGHT_SYNTAX_THEME: Theme = oneLight;
+export const DARK_SYNTAX_THEME: Theme = everforestDark;
+/** Kept for compatibility: the default (light) syntax theme. */
+export const SYNTAX_THEME = LIGHT_SYNTAX_THEME;
+
+/**
+ * Token styles reference --limn-* custom properties (see cssVarRules), and the
+ * variables are bound per color scheme on <html data-theme>. The read-only
+ * code view therefore switches syntax colors with the UI theme instantly,
+ * without refetching or re-highlighting the file.
+ */
+export const LIMN_CSS = [
+  `:root { color-scheme: light; ${cssVars(LIGHT_SYNTAX_THEME, "limn")} }`,
+  `:root[data-theme="dark"] { color-scheme: dark; ${cssVars(DARK_SYNTAX_THEME, "limn")} }`,
+  cssVarRules("limn"),
+].join("\n");
 
 const registry = all();
 

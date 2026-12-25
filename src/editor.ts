@@ -12,6 +12,8 @@ import { python } from "@codemirror/lang-python";
 import { rust } from "@codemirror/lang-rust";
 import { sql } from "@codemirror/lang-sql";
 import { yaml } from "@codemirror/lang-yaml";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { Vim, getCM, vim } from "@replit/codemirror-vim";
 
 export interface MountEditorOptions {
@@ -112,8 +114,31 @@ function languageFor(filePath: string): Extension {
   }
 }
 
-const paperTheme = EditorView.theme(
-  {
+// Token colors reference the same --limn-* variables as the read-only view
+// (bound per theme in /limn.css), so editor highlighting tracks the UI
+// light/dark mode with no extra palette to maintain.
+const paperHighlightStyle = HighlightStyle.define([
+  { tag: tags.keyword, color: "var(--limn-kwd)" },
+  { tag: tags.string, color: "var(--limn-str)" },
+  { tag: tags.number, color: "var(--limn-num)" },
+  { tag: tags.comment, color: "var(--limn-cmnt)", fontStyle: "italic" },
+  { tag: tags.function(tags.variableName), color: "var(--limn-func)" },
+  { tag: tags.definition(tags.variableName), color: "var(--limn-func)" },
+  { tag: tags.typeName, color: "var(--limn-type)" },
+  { tag: tags.className, color: "var(--limn-type)" },
+  { tag: tags.constant(tags.variableName), color: "var(--limn-const)" },
+  { tag: tags.bool, color: "var(--limn-const)" },
+  { tag: tags.null, color: "var(--limn-const)" },
+  { tag: tags.propertyName, color: "var(--limn-prop)" },
+  { tag: tags.variableName, color: "var(--limn-var)" },
+  { tag: tags.operator, color: "var(--limn-oper)" },
+  { tag: tags.punctuation, color: "var(--limn-punct)" },
+  { tag: tags.heading, color: "var(--limn-section)", fontWeight: "bold" },
+  { tag: tags.link, color: "var(--limn-esc)" },
+  { tag: tags.invalid, color: "var(--limn-err)" },
+]);
+
+const paperThemeSpec = {
     "&": {
       height: "100%",
       backgroundColor: "var(--paper-raised)",
@@ -190,9 +215,15 @@ const paperTheme = EditorView.theme(
       backgroundColor: "var(--mark-line)",
     },
     "&.cm-focused": { outline: "none" },
-  },
-  { dark: false },
-);
+  };
+
+function editorThemeExtensions(dark: boolean): Extension {
+  return [EditorView.theme(paperThemeSpec, { dark }), syntaxHighlighting(paperHighlightStyle)];
+}
+
+function editorIsDark(): boolean {
+  return typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+}
 
 export function mountEditor(options: MountEditorOptions): MountedEditor {
   registerExCommands();
@@ -211,6 +242,7 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
   const narrowScreen = typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(max-width: 980px)")
     : null;
+  const themeCompartment = new Compartment();
   const wrapCompartment = new Compartment();
   const wrapExtensions = (): Extension => (narrowScreen?.matches ? EditorView.lineWrapping : []);
 
@@ -220,7 +252,7 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
     extensions: [
       vim({ status: true }),
       basicSetup,
-      paperTheme,
+      themeCompartment.of(editorThemeExtensions(editorIsDark())),
       wrapCompartment.of(wrapExtensions()),
       languageFor(options.path),
       Prec.highest(
@@ -269,6 +301,20 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
   };
   narrowScreen?.addEventListener?.("change", onScreenChange);
 
+  // Follow the app theme (toggled from the top bar) while editing.
+  let lastDark = editorIsDark();
+  const themeObserver =
+    typeof MutationObserver !== "undefined" && typeof document !== "undefined"
+      ? new MutationObserver(() => {
+          if (destroyed) return;
+          const dark = editorIsDark();
+          if (dark === lastDark) return;
+          lastDark = dark;
+          view.dispatch({ effects: themeCompartment.reconfigure(editorThemeExtensions(dark)) });
+        })
+      : null;
+  themeObserver?.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
   const handlers: ActiveHandlers = {
     save,
     quit: () => options.onExit?.(),
@@ -297,6 +343,7 @@ export function mountEditor(options: MountEditorOptions): MountedEditor {
     getCursorLine: () => view.state.doc.lineAt(view.state.selection.main.head).number,
     destroy: () => {
       destroyed = true;
+      themeObserver?.disconnect();
       narrowScreen?.removeEventListener?.("change", onScreenChange);
       if (activeHandlers === handlers) activeHandlers = null;
       view.destroy();
