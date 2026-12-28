@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "title": "limn-view 自身架构",
+  "subtitle": "LIMN-VIEW / SELF · 代码入口可点击",
+  "chips": [
+    "Bun + TypeScript",
+    "limn-hl 高亮",
+    {
+      "label": "文档面板实现",
+      "ref": "public/app.js:3156"
+    },
+    {
+      "label": "doc 格式校验",
+      "ref": "src/doc.ts:169"
+    }
+  ],
+  "sections": [
+    {
+      "type": "overview",
+      "title": "一分钟看懂",
+      "note": "点击任意步骤，在右侧代码区定位；文档面板不关闭。",
+      "steps": [
+        {
+          "label": "打开直达链接",
+          "detail": "doc= 与 path/line 并存",
+          "ref": "public/app.js:437"
+        },
+        {
+          "label": "路由解析",
+          "detail": "repo / path / line / doc",
+          "ref": "public/app.js:555"
+        },
+        {
+          "label": "服务端高亮",
+          "detail": "limn-hl 按行输出",
+          "ref": "src/highlight.ts:142"
+        },
+        {
+          "label": "只读浏览",
+          "detail": "虚拟化窗口渲染",
+          "ref": "public/app.js:1198"
+        },
+        {
+          "label": "按需编辑",
+          "detail": "CodeMirror + Vim",
+          "ref": "public/app.js:2622"
+        }
+      ]
+    },
+    {
+      "type": "architecture",
+      "title": "系统架构与入口",
+      "note": "组件与代码一一对应，改代码时同步改这份 JSON。",
+      "groups": [
+        {
+          "title": "浏览器前端（零构建）",
+          "tag": "public/",
+          "boxes": [
+            {
+              "title": "index.html",
+              "detail": "顶栏 / 文件树 / 文档面板 / 代码区骨架",
+              "tone": "accent",
+              "ref": "public/index.html:1"
+            },
+            {
+              "title": "app.js",
+              "detail": "路由、文件打开、检视面板、文档分屏",
+              "tone": "accent",
+              "ref": "public/app.js:1293"
+            },
+            {
+              "title": "doc-render.js",
+              "detail": "预设组件渲染：架构图 / 流程图 / 活动图",
+              "tone": "teal",
+              "ref": "public/doc-render.js:1"
+            },
+            {
+              "title": "styles.css",
+              "detail": "纸色主题变量，深浅色自动跟随",
+              "tone": "teal",
+              "ref": "public/styles.css:1"
+            }
+          ],
+          "links": [
+            {
+              "label": "GET /api/file · /api/doc · /api/tree"
+            }
+          ]
+        },
+        {
+          "title": "服务端（Bun）",
+          "tag": "server.ts",
+          "tone": "teal",
+          "boxes": [
+            {
+              "title": "HTTP 路由",
+              "detail": "静态资源 + /api/*，统一错误协议",
+              "ref": "server.ts:246"
+            },
+            {
+              "title": "limn-doc 校验",
+              "detail": "parseLimnDoc：预设组件与 ref 安全校验",
+              "tone": "accent",
+              "ref": "src/doc.ts:169"
+            },
+            {
+              "title": "高亮引擎",
+              "detail": "limn-hl 词法分析，按行 HTML",
+              "ref": "src/highlight.ts:142"
+            },
+            {
+              "title": "搜索 / Git",
+              "detail": "fd 找文件 · rg 找符号 · git 检视",
+              "ref": "src/search.ts:418"
+            }
+          ],
+          "links": [
+            {
+              "label": "所有路径经 RepoStore 校验后才读盘"
+            }
+          ]
+        },
+        {
+          "title": "安全边界",
+          "tag": "src/paths.ts",
+          "boxes": [
+            {
+              "title": "RepoStore.resolveFile",
+              "detail": "拒绝越界 / .git / 符号链接逃逸",
+              "tone": "warn",
+              "ref": "src/paths.ts:121"
+            },
+            {
+              "title": "doc ref 校验",
+              "detail": "拒绝绝对路径与 .. 段",
+              "tone": "warn",
+              "ref": "src/doc.ts:67"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "flowchart",
+      "title": "打开一篇架构文档的流程",
+      "note": "节点可点击到实现行；分支标注在连接线上。",
+      "nodes": [
+        {
+          "kind": "start",
+          "label": "打开带 doc= 的链接"
+        },
+        {
+          "kind": "process",
+          "label": "handleRoute 解析 URL",
+          "detail": "repo 切换时先重置上下文",
+          "ref": "public/app.js:555"
+        },
+        {
+          "kind": "process",
+          "label": "GET /api/doc",
+          "detail": "RepoStore 校验路径后读盘",
+          "ref": "server.ts:329"
+        },
+        {
+          "kind": "decision",
+          "label": "parseLimnDoc 通过？",
+          "branch": "否 → 面板内显示错误原因"
+        },
+        {
+          "kind": "process",
+          "label": "渲染预设组件",
+          "detail": "架构图 / 流程图 / 活动图同主题",
+          "ref": "public/doc-render.js:183"
+        },
+        {
+          "kind": "decision",
+          "label": "点击节点（带 ref）？",
+          "branch": "是 → 右侧定位源码"
+        },
+        {
+          "kind": "process",
+          "label": "openFile 打开目标行",
+          "detail": "doc 参数保留在 URL",
+          "ref": "public/app.js:1293"
+        },
+        {
+          "kind": "end",
+          "label": "文档不关闭，继续点下一个节点"
+        }
+      ]
+    },
+    {
+      "type": "activity",
+      "title": "阅读活动图：读者 × 浏览器 × 服务端",
+      "lanes": [
+        {
+          "title": "读者",
+          "tone": "accent",
+          "activities": [
+            {
+              "label": "打开架构链接",
+              "detail": "单标签页即分屏"
+            },
+            {
+              "label": "点架构图节点",
+              "detail": "如 RepoStore.resolveFile",
+              "handoff": "→ 右侧打开 src/paths.ts"
+            },
+            {
+              "label": "顺着调用链读",
+              "detail": "点代码里的词查定义 / 引用"
+            },
+            {
+              "bar": true,
+              "label": "fork"
+            },
+            {
+              "label": "需要改时按 E",
+              "detail": "按需加载 Vim",
+              "ref": "public/app.js:2622"
+            }
+          ]
+        },
+        {
+          "title": "浏览器",
+          "tone": "teal",
+          "activities": [
+            {
+              "label": "parseLocation",
+              "detail": "doc 与 path/line 并存",
+              "ref": "public/app.js:437"
+            },
+            {
+              "label": "renderLimnDoc",
+              "detail": "textContent 构建，无注入面",
+              "ref": "public/doc-render.js:183"
+            },
+            {
+              "label": "openFile（push 历史）",
+              "detail": "后退可回到上一个节点",
+              "ref": "public/app.js:1293"
+            },
+            {
+              "label": "renderCode 窗口渲染",
+              "detail": "只渲染视口附近行",
+              "ref": "public/app.js:1198"
+            }
+          ]
+        },
+        {
+          "title": "服务端",
+          "tone": "ink",
+          "activities": [
+            {
+              "label": "resolveFile 安全校验",
+              "ref": "src/paths.ts:121"
+            },
+            {
+              "label": "parseLimnDoc 结构校验",
+              "ref": "src/doc.ts:169"
+            },
+            {
+              "bar": true
+            },
+            {
+              "label": "highlightSource",
+              "detail": "按行返回 HTML",
+              "ref": "src/highlight.ts:142"
+            },
+            {
+              "label": "返回 JSON（no-store）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "codeIndex",
+      "title": "代码入口速查",
+      "note": "从入口往下看的主线，建议按顺序读。",
+      "items": [
+        {
+          "label": "URL 协议解析",
+          "detail": "parseLocation / buildUrl",
+          "ref": "public/app.js:437"
+        },
+        {
+          "label": "打开文件",
+          "detail": "openFile：加载、定位、写回 URL",
+          "ref": "public/app.js:1293"
+        },
+        {
+          "label": "文档加载",
+          "detail": "loadDoc / syncDocRoute",
+          "ref": "public/app.js:3156"
+        },
+        {
+          "label": "/api/doc 路由",
+          "detail": "读盘后 parseLimnDoc",
+          "ref": "server.ts:329"
+        },
+        {
+          "label": "预设组件渲染",
+          "detail": "renderLimnDoc 六种组件",
+          "ref": "public/doc-render.js:183"
+        },
+        {
+          "label": "路径安全",
+          "detail": "RepoStore.resolveFile",
+          "ref": "src/paths.ts:121"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "给其他仓库（game-server 等）怎么写",
+      "body": "把本文件复制到目标仓库改名 docs/architecture.limn-doc.json，sections 只用六种预设组件：overview、architecture、flowchart、activity、codeIndex、text。\n\n每个节点可带 ref，简写为 \"path:line\" 或 \"path:line1-line2\"，也可用对象形式加 q 关键词。ref 必须是相对仓库根目录的路径，服务端会拒绝绝对路径与 .. 段。\n\n链接形如 ?repo=game-server&doc=docs/architecture.limn-doc.json&path=server/services/api/gameBuild/gamebuild.go&line=80：首屏即左文档右代码，之后点任何节点只换右侧代码，文档不关。"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { getBlame, getDiff, getLog } from "./src/git";
 import { highlightSource, LIMN_CSS, type HighlightResult } from "./src/highlight";
 import { HttpError, RepoStore, type RepoInfo } from "./src/paths";
 import { listDirectory, listFiles, searchCode, type SearchMode } from "./src/search";
+import { parseLimnDoc } from "./src/doc";
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_BODY_CHARS = MAX_FILE_BYTES * 2 + 64 * 1024;
@@ -30,6 +31,7 @@ const STATIC_FILES: Record<string, { file: string; type: string }> = {
   "/": { file: "index.html", type: "text/html; charset=utf-8" },
   "/index.html": { file: "index.html", type: "text/html; charset=utf-8" },
   "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
+  "/doc-render.js": { file: "doc-render.js", type: "text/javascript; charset=utf-8" },
   "/theme-init.js": { file: "theme-init.js", type: "text/javascript; charset=utf-8" },
   "/styles.css": { file: "styles.css", type: "text/css; charset=utf-8" },
   "/favicon.svg": { file: "favicon.svg", type: "image/svg+xml" },
@@ -322,6 +324,21 @@ export function createApp(options: AppOptions): { fetch: (request: Request) => P
       }
 
       return methodNotAllowed(req, "GET, PUT");
+    }
+
+    if (pathname === "/api/doc") {
+      if (method !== "GET") return methodNotAllowed(req, "GET");
+      const repoName = url.searchParams.get("repo") ?? "";
+      const repo = store.get(repoName);
+      const docPath = url.searchParams.get("path") ?? "";
+      if (!/\.limn-doc\.json$/i.test(docPath) && !/\.json$/i.test(docPath)) {
+        throw new HttpError(400, "Doc path must be a .json file (preset: *.limn-doc.json)", "bad_doc");
+      }
+      const file = await store.resolveFile(repoName, docPath);
+      const { text, size } = await readTextFile(file.abs, file.stat.size);
+      let parsed: unknown;
+      try { parsed = JSON.parse(text); } catch { throw new HttpError(400, "Doc is not valid JSON", "bad_doc"); }
+      return sendJson(req, { repo: repo.name, path: file.path, size, doc: parseLimnDoc(parsed) });
     }
 
     if (pathname === "/api/raw") {

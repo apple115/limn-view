@@ -1,4 +1,5 @@
 /* limn/view — tiny vanilla ES module frontend. No framework, no build step. */
+import { renderLimnDoc, refKey } from "./doc-render.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,6 +37,16 @@ const els = {
   welcome: $("welcome"),
   welcomeOpenBtn: $("welcome-open-btn"),
   welcomeGitBtn: $("welcome-git-btn"),
+  welcomeDocBtn: $("welcome-doc-btn"),
+  docToggle: $("doc-toggle"),
+  docPanel: $("doc-panel"),
+  docPanelTitle: $("doc-panel-title"),
+  docCloseBtn: $("doc-close-btn"),
+  docPathInput: $("doc-path-input"),
+  docOpenBtn: $("doc-open-btn"),
+  docExampleBtn: $("doc-example-btn"),
+  docBody: $("doc-body"),
+  docResize: $("doc-resize"),
   protocolRepo: $("protocol-repo"),
   recentBlock: $("recent-block"),
   recentList: $("recent-list"),
@@ -79,6 +90,8 @@ const tabButtons = [...document.querySelectorAll(".inspector-tab")];
 const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
 const MOD_LABEL = IS_MAC ? "⌘" : "Ctrl+";
 const RECENT_KEY = "limn-view:recent:v1";
+const DOC_WIDTH_KEY = "limn-view:doc-width:v1";
+const EXAMPLE_DOC_PATH = "docs/limn-view.limn-doc.json";
 const THEME_KEY = "limn-view:theme:v1";
 const MAX_RECENT = 6;
 const NARROW_CODE_QUERY = window.matchMedia("(max-width: 980px)");
@@ -191,6 +204,14 @@ const state = {
     line: null,
   },
   sidebarOpen: false,
+  doc: {
+    path: "",
+    doc: null,
+    open: false,
+    loading: false,
+    error: "",
+    seq: 0,
+  },
 };
 
 /* ------------------------------ theme ------------------------------
@@ -421,6 +442,7 @@ function parseLocation() {
     line: parsePositiveInt(params.get("line")),
     lines: parseLinesParam(params.get("lines")),
     q: (params.get("q") || "").slice(0, 160),
+    doc: (params.get("doc") || "").trim().slice(0, 400),
   };
 }
 
@@ -435,6 +457,7 @@ function buildUrl() {
     }
     if (state.query) params.set("q", state.query);
   }
+  if (state.doc.path) params.set("doc", state.doc.path);
   const query = params.toString();
   return `${window.location.pathname}${query ? `?${query}` : ""}`;
 }
@@ -512,6 +535,7 @@ function resetRepoContext() {
   closeInspector();
   closePalette();
   hidePopover();
+  clearDocSelection();
 }
 
 async function switchRepo(nextRepo) {
@@ -555,6 +579,8 @@ async function handleRoute(fromBoot = false) {
   } else if (!state.tree.cache.has("") && !state.tree.loading.has("")) {
     await loadTreeRoot(true);
   }
+
+  await syncDocRoute(loc.doc);
 
   if (loc.path) {
     if (state.editor.active && !(await leaveEditorForNavigation(true))) return;
@@ -648,6 +674,7 @@ function renderWelcome() {
   els.protocolRepo.textContent = state.repo || "repo";
   renderRecent();
   els.welcomeGitBtn.disabled = !state.repo || state.repos.length === 0;
+  if (els.welcomeDocBtn) els.welcomeDocBtn.disabled = !state.repo;
   els.welcomeOpenBtn.disabled = state.repos.length === 0;
   els.welcomeOpenBtn.querySelector("kbd").textContent = `${MOD_LABEL}P`;
 }
@@ -1349,6 +1376,7 @@ async function openFile(options) {
     else if (replace || normalized.adjusted) syncUrl("replace");
 
     refreshInspectorAfterFileChange();
+    if (state.doc.open) markActiveDocRef();
     return true;
   } catch (error) {
     if (seq !== state.openSeq) return false;
@@ -2799,6 +2827,7 @@ function bindEvents() {
     state.range = null;
     state.focusLine = null;
     state.query = "";
+    clearDocSelection();
     showWelcome();
     syncUrl("push");
   });
@@ -2816,6 +2845,21 @@ function bindEvents() {
     else openInspector(state.inspectorTab || "search");
   });
   els.inspectorCloseBtn.addEventListener("click", closeInspector);
+
+  initDocWidth();
+  bindDocResize();
+  els.docToggle.addEventListener("click", async () => {
+    if (state.doc.open) { setDocOpen(false); return; }
+    setDocOpen(true);
+    if (state.doc.path && !state.doc.doc && !state.doc.loading) await loadDoc(state.doc.path);
+  });
+  els.docCloseBtn.addEventListener("click", () => setDocOpen(false));
+  els.docOpenBtn.addEventListener("click", () => { void openDocPath(els.docPathInput.value); });
+  els.docExampleBtn.addEventListener("click", () => { void openDocPath(EXAMPLE_DOC_PATH); });
+  els.docPathInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); void openDocPath(els.docPathInput.value); }
+  });
+  els.welcomeDocBtn?.addEventListener("click", () => { void openDocPath(EXAMPLE_DOC_PATH); });
 
   for (const tab of tabButtons) {
     tab.addEventListener("click", () => {
@@ -2852,6 +2896,7 @@ function bindEvents() {
     state.path = "";
     state.file = null;
     state.lastError = null;
+    clearDocSelection();
     showWelcome();
     syncUrl("replace");
   });
@@ -3003,6 +3048,10 @@ function bindEvents() {
         hidePopover();
         return;
       }
+      if (state.doc.open) {
+        setDocOpen(false);
+        return;
+      }
       if (state.sidebarOpen) {
         closeSidebar();
         return;
@@ -3035,6 +3084,187 @@ function bindEvents() {
       if (event.shiftKey) els.symbolRefsBtn.click();
       else els.symbolDefsBtn.click();
     }
+  });
+}
+
+
+/* ------------------------------ doc panel ------------------------------
+   In-app architecture docs (limn-doc preset JSON, see src/doc.ts). The panel
+   docks beside the code pane; clicking a diagram node opens its ref in the
+   code pane without closing the doc, so ?doc= travels with ?path=&line=. */
+
+function setDocOpen(open) {
+  state.doc.open = open;
+  document.body.classList.toggle("doc-open", open);
+  els.docPanel.hidden = !open;
+  els.docToggle.setAttribute("aria-expanded", String(open));
+  if (open && !state.doc.doc && !state.doc.loading && !state.doc.error) renderDocEmpty();
+  if (open) markActiveDocRef();
+}
+
+function clearDocSelection() {
+  state.doc.path = "";
+  state.doc.doc = null;
+  state.doc.error = "";
+  state.doc.seq += 1;
+  state.doc.loading = false;
+  if (els.docPathInput) els.docPathInput.value = "";
+  if (els.docPanelTitle) els.docPanelTitle.textContent = "文档";
+  if (els.docPanel) setDocOpen(false);
+}
+
+function renderDocEmpty() {
+  const box = document.createElement("div");
+  box.className = "doc-empty";
+  const kicker = document.createElement("p");
+  kicker.className = "eyebrow";
+  kicker.textContent = "limn-doc · 预设组件文档";
+  const body = document.createElement("p");
+  body.textContent = "在当前仓库根目录放一份预设 JSON（如 docs/architecture.limn-doc.json），左侧按统一组件渲染架构图 / 流程图 / 活动图，节点点击后在右侧代码区定位源码，文档不关闭。";
+  const code = document.createElement("code");
+  code.className = "doc-empty-code";
+  code.textContent = '?repo=game-server&doc=docs/architecture.limn-doc.json&path=server/.../gamebuild.go&line=80';
+  const hint = document.createElement("p");
+  hint.className = "doc-empty-hint";
+  hint.textContent = `没有现成文档时可点上方「示例」打开 ${EXAMPLE_DOC_PATH}（limn-view 仓库自带），照着改即可。`;
+  box.append(kicker, body, code, hint);
+  els.docBody.replaceChildren(box);
+}
+
+function renderDocError(message) {
+  const box = document.createElement("div");
+  box.className = "doc-empty is-error";
+  const title = document.createElement("p");
+  title.className = "eyebrow";
+  title.textContent = "文档打不开";
+  const body = document.createElement("p");
+  body.textContent = message;
+  const hint = document.createElement("p");
+  hint.className = "doc-empty-hint";
+  hint.textContent = "路径需为当前仓库内的 *.limn-doc.json（或 *.json），且符合预设组件结构。";
+  box.append(title, body, hint);
+  els.docBody.replaceChildren(box);
+}
+
+function renderDocPanel() {
+  if (!state.doc.doc) return;
+  els.docBody.replaceChildren(renderLimnDoc(state.doc.doc, openDocRef));
+  els.docPanelTitle.textContent = state.doc.doc.title;
+  markActiveDocRef();
+}
+
+async function loadDoc(path, options = {}) {
+  const { push = false } = options;
+  if (!state.repo) { toast("请先选择一个仓库", "error"); return false; }
+  const seq = ++state.doc.seq;
+  state.doc.path = path;
+  state.doc.loading = true;
+  state.doc.error = "";
+  els.docPathInput.value = path;
+  const loading = document.createElement("div");
+  loading.className = "doc-empty";
+  loading.textContent = `正在读取 ${path}…`;
+  els.docBody.replaceChildren(loading);
+  try {
+    const data = await api("/api/doc", { repo: state.repo, path });
+    if (seq !== state.doc.seq) return false;
+    state.doc.doc = data.doc;
+    state.doc.path = data.path;
+    state.doc.loading = false;
+    renderDocPanel();
+    syncUrl(push ? "push" : "replace");
+    return true;
+  } catch (error) {
+    if (seq !== state.doc.seq) return false;
+    state.doc.doc = null;
+    state.doc.loading = false;
+    state.doc.error = error.message || "读取失败";
+    renderDocError(state.doc.error);
+    if (push) syncUrl("push");
+    return false;
+  }
+}
+
+async function syncDocRoute(docPath) {
+  const p = (docPath || "").trim();
+  if (!p) {
+    if (state.doc.path) clearDocSelection();
+    return;
+  }
+  if (p === state.doc.path && state.doc.doc) { setDocOpen(true); return; }
+  setDocOpen(true);
+  await loadDoc(p);
+}
+
+async function openDocPath(path) {
+  const p = (path || "").trim();
+  if (!p) { toast("请输入文档路径，如 docs/architecture.limn-doc.json", "error"); return false; }
+  setDocOpen(true);
+  return loadDoc(p, { push: true });
+}
+
+function markActiveDocRef() {
+  if (!els.docBody || !state.path) {
+    els.docBody?.querySelectorAll("[data-refkey].is-active").forEach((n) => n.classList.remove("is-active"));
+    return;
+  }
+  const keys = new Set([
+    refKey({ path: state.path, line: state.targetLine, lines: state.range, q: state.query }),
+    refKey({ path: state.path, line: state.targetLine, q: "" }),
+    refKey({ path: state.path, lines: state.range, q: "" }),
+    refKey({ path: state.path, q: "" }),
+    `${state.path}##`,
+  ]);
+  keys.delete("##");
+  for (const node of els.docBody.querySelectorAll("[data-refkey]")) {
+    node.classList.toggle("is-active", keys.has(node.dataset.refkey));
+  }
+}
+
+function openDocRef(ref) {
+  if (!ref || !ref.path) return;
+  void openFile({
+    path: ref.path,
+    line: ref.line ?? null,
+    lines: ref.lines ?? null,
+    q: ref.q ?? "",
+    push: true,
+    source: "doc",
+  });
+  // Narrow screens show one pane at a time: reveal the code, keep the doc
+  // in the URL so the toggle brings the split back.
+  if (window.innerWidth <= 980) setDocOpen(false);
+}
+
+function docWidthBounds() {
+  return { min: 300, max: Math.max(360, Math.min(780, Math.floor(window.innerWidth * 0.62))) };
+}
+function applyDocWidth(width, persist = false) {
+  const { min, max } = docWidthBounds();
+  const w = Math.round(Math.max(min, Math.min(max, width)));
+  document.documentElement.style.setProperty("--doc-w", `${w}px`);
+  if (persist) { try { window.localStorage.setItem(DOC_WIDTH_KEY, String(w)); } catch { /* private mode */ } }
+  return w;
+}
+function initDocWidth() {
+  let saved = null;
+  try { saved = Number(window.localStorage.getItem(DOC_WIDTH_KEY)); } catch { /* ignore */ }
+  applyDocWidth(Number.isFinite(saved) && saved > 0 ? saved : 540);
+}
+function bindDocResize() {
+  els.docResize.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    const rect = els.docPanel.getBoundingClientRect();
+    document.body.classList.add("doc-resizing");
+    const move = (e) => { applyDocWidth(e.clientX - rect.left); };
+    const up = (e) => {
+      applyDocWidth(e.clientX - rect.left, true);
+      document.body.classList.remove("doc-resizing");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
   });
 }
 

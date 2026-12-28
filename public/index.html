@@ -46,6 +46,10 @@
         <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
         <span class="theme-label">深色</span>
       </button>
+      <button class="top-btn" id="doc-toggle" type="button" title="打开架构文档（与代码分屏）" aria-expanded="false" aria-controls="doc-panel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h8L13 4.5v9H3z"/><path d="M10.5 2.7v2h2.2M5.5 6.5h5M5.5 9.5h5"/></svg>
+        <span>文档</span>
+      </button>
       <button class="top-btn" id="inspector-toggle" type="button" title="打开检视面板" aria-expanded="false">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3v10M10.5 3v10M3 5.5h10M3 10.5h10"/></svg>
         <span>检视</span>
@@ -80,6 +84,23 @@
           <span><i class="legend-dot"></i>fd 找文件</span>
           <span><i class="legend-dot"></i>rg 找符号</span>
         </div>
+      </aside>
+
+      <aside class="doc-panel" id="doc-panel" aria-label="架构文档" hidden>
+        <div class="doc-panel-head">
+          <div class="doc-panel-title-wrap">
+            <p class="eyebrow">Doc · 代码入口可点击</p>
+            <h2 id="doc-panel-title">文档</h2>
+          </div>
+          <button class="icon-btn" id="doc-close-btn" type="button" title="关闭文档面板" aria-label="关闭文档面板">×</button>
+        </div>
+        <div class="doc-panel-sub">
+          <input id="doc-path-input" type="text" placeholder="docs/architecture.limn-doc.json" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="文档路径（相对当前仓库根目录）">
+          <button class="ghost-btn" id="doc-open-btn" type="button" title="打开该路径的 limn-doc 文档">打开</button>
+          <button class="ghost-btn" id="doc-example-btn" type="button" title="打开示例文档 docs/limn-view.limn-doc.json">示例</button>
+        </div>
+        <div class="doc-panel-body" id="doc-body"></div>
+        <div class="doc-resize" id="doc-resize" role="separator" aria-orientation="vertical" title="拖动调整文档面板宽度" aria-label="拖动调整文档面板宽度"></div>
       </aside>
 
       <main class="main" id="main">
@@ -119,6 +140,7 @@
                   <kbd>⌘P</kbd>
                 </button>
                 <button class="secondary-btn" id="welcome-git-btn" type="button">查看当前仓库 Diff</button>
+                <button class="secondary-btn" id="welcome-doc-btn" type="button" title="打开内置示例：docs/limn-view.limn-doc.json">架构文档</button>
               </div>
 
               <div class="protocol-card" aria-label="直达链接参数协议">
@@ -185,7 +207,7 @@
             <span id="status-primary">选择一个文件开始阅读</span>
           </div>
           <div class="status-right">
-            <span class="hide-narrow" id="status-hints">⌘P 跳转 · 点击词查定义/引用</span>
+            <span class="hide-narrow" id="status-hints">⌘P 跳转 · 点击词查定义/引用 · 文档分屏看代码</span>
             <span class="status-sep hide-narrow"></span>
             <span id="status-repo">—</span>
           </div>

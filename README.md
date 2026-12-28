@@ -15,7 +15,8 @@
 | 文件树 | 顶部「文件」按钮可切换的折叠式停靠侧栏：默认折叠，直达链接以全宽代码区打开；点开后与代码区并排（无遮罩），点击文件保持展开以便连续浏览，当前文件高亮；目录懒加载，点 `×` / `Esc` 或再点按钮收起。窄屏改为覆盖抽屉，选文件后自动收起 |
 | 代码高亮 | `limn-hl` 词法分析与配色，按行输出行号 + 安全 HTML；CRLF、空文件、无尾换行均按行对齐 |
 | 深色模式 | 顶部「深色/浅色」按钮切换；默认跟随系统 `prefers-color-scheme`，手动选择后存入 `localStorage`(`limn-view:theme:v1`) 并跨标签页同步。语法配色走 `limn.css` 的 `--limn-*` 变量（浅色 `oneLight` / 深色 `everforestDark`），切换即时生效、无需重新请求文件，Vim 编辑器共用同一套变量 |
-| 直达链接 | `repo`、`path`、`line`、`lines`、`q` 参数；目标行滚动居中，区间整段高亮，`q` 字面量/不区分大小写地叠加 `<mark>` 且不破坏高亮标签 |
+| 架构文档分屏 | 仓库内放一份预设组件 JSON（`*.limn-doc.json`），顶栏「文档」或链接 `doc=` 打开后与代码区左右分屏；架构图 / 流程图 / 活动图等预设组件的节点可点击，在右侧代码区定位行而不离开文档；主题与代码区共用同一套 CSS 变量，深浅色自动同步；面板宽度可拖拽、窄屏变抽屉 |
+| 直达链接 | `repo`、`path`、`line`、`lines`、`q`、`doc` 参数；目标行滚动居中，区间整段高亮，`q` 字面量/不区分大小写地叠加 `<mark>` 且不破坏高亮标签 |
 | 符号查询 | 点击代码中的词弹出「查定义 / 查引用」；`rg` 语言感知定义模式 + 符号边界 + 当前文件/目录优先排序 |
 | Git 检视 | 当前文件或整仓 `git diff`（与 `HEAD` 比较）、最近 30 条 `git log`、指定行 `git blame` |
 | Vim 编辑 | 按需加载 CodeMirror 6 + `@replit/codemirror-vim`；进入编辑保留当前视野与光标位置，取消返回原滚动位置，保存后停留在刚编辑的行；基础 Vim 操作、`:w` / `:wq` / `:q`、`⌘S` / `Ctrl+S` 保存，冲突时拒绝覆盖 |
@@ -134,6 +135,7 @@ bun run server.ts [workspace] [options]
 | `line` | 单行行号；打开后滚动到视野中间并强高亮该行 | `line=51` |
 | `lines` | 高亮行区间，如 `40-55` 或单行 `40`；区间内整段加高亮底色，首行居中 | `lines=40-55` |
 | `q` | 需要额外突出的关键词/符号名；字面量、不区分大小写；安全转义并允许跨 token 命中 | `q=renderSummary` |
+| `doc` | 文档面板的 limn-doc 路径（相对当前仓库根目录，须为 `*.limn-doc.json`）；与 `path`/`line` 并存，首屏即分屏 | `doc=docs/architecture.limn-doc.json` |
 
 约定：
 
@@ -142,6 +144,32 @@ bun run server.ts [workspace] [options]
 - 越界的 `line` / `lines` 会夹到有效范围并提示，不会显示空白页。
 - 搜索面板的「文本」模式是整仓库 `rg -F`；点击高亮词触发的「查定义 / 查引用」会自动把符号名作为 `q` 写进 URL，跳转结果也带 `line` 与 `q`。
 - 编辑器保存后保留当前的 `line` / `q`，URL 不跳出当前定位。
+
+
+### 架构文档（limn-doc）
+
+在被描述的仓库里放一份预设组件 JSON（建议 `docs/architecture.limn-doc.json`），用顶栏「文档」输入路径打开，或直接拼直达链接 —— 单个标签页内左文档、右代码，不再需要浏览器分屏：
+
+```text
+?repo=game-server&doc=docs/architecture.limn-doc.json&path=server/services/api/gameBuild/gamebuild.go&line=80&q=main
+```
+
+文档只能由预设组件拼装（`GET /api/doc` 经 `src/doc.ts` 的 `parseLimnDoc` 校验，结构不合规时在面板内报错）：
+
+| 组件 `type` | 用途 | 关键字段 |
+| --- | --- | --- |
+| `overview` | 一分钟看懂的横向步骤条 | `steps[]: {label, detail?, ref?}` |
+| `architecture` | 架构图：分组容器 + 组件盒 + 组间连接标注 | `groups[]: {title, tag?, tone?, boxes[]: {title, detail?, ref?}, links[]?: {label}}` |
+| `flowchart` | 流程图：竖向链，含开始 / 处理 / 判断（六边形）/ 结束 | `nodes[]: {kind, label, detail?, branch?, ref?}`，`branch` 显示在连接线上 |
+| `activity` | 活动图：泳道（列）+ 活动盒 + fork/join 粗线 + 跨泳道交接标注 | `lanes[]: {title, tone?, activities[]: {label, bar?, handoff?, ref?}}` |
+| `codeIndex` | 代码入口速查行 | `items[]: {label, detail?, ref?}` |
+| `text` | 纯文本段落 | `body`（双换行分段） |
+
+顶层字段：`version: 1`、`title`、`subtitle?`、`chips?`（字符串或 `{label, ref?}`）、`sections[]`（每节带 `title` 与可选 `note`）。`tone` 只允许 `accent | teal | warn | ink`，取主题变量色。
+
+节点 `ref` 支持简写 `"路径:行"`、`"路径:起-止"` 或对象 `{path, line?, lines?: [起, 止], q?}`，必须是相对仓库根目录的路径（拒绝绝对路径、`..` 与 `.git`；文件打开时仍走 `RepoStore` 二次校验）。点击带 `ref` 的节点只替换右侧代码区并把新 `path/line` 以 push 历史写回 URL（后退可逐节点返回），文档保持打开且当前节点高亮；窄屏（≤980px）下点节点收起文档先看代码，点「文档」即恢复分屏。面板宽度可拖拽分隔条调整并记忆。
+
+本仓库自带可照抄的示例 `docs/limn-view.limn-doc.json`（顶栏「文档 → 示例」，或欢迎页「架构文档」按钮）：用 limn-view 自身的代码演示了全部六种组件。
 
 ## 界面与快捷键
 
